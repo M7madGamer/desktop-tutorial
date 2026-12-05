@@ -1,22 +1,60 @@
-Taslak depoya uygulanmadı. Depoda hiçbir dosya eklenmedi, silinmedi veya değiştirilmedi; stage, commit, tag ve push yapmadım.
+Üç nokta taslakta düzeltildi, ana depoya hiçbir şey uygulanmadı. Bu turda yalnızca PROJECT_STATUS.md ve DEVELOPMENT_GUIDE.md değişti; diğer üç dosya önceki taslakla byte düzeyinde aynı. Beş dosyanın tam hâlini ve diff'i ek olarak gönderdim.
 
-Beş dosyanın taslak sonrası tam hâlini ve diff dosyasını ek olarak gönderdim. Bunlar depo dışındaki kopyalardır. Diff, bir önceki mesajda gösterdiğimle aynıdır: depodaki dosyalarla yeniden ürettiğimde kayıtlı diff'le birebir eşleşti.
+1. Git durumu (ana depo)
 
-## 1. Git durumu
+branch  docs/v0.4.2-model-review
+HEAD    4e87c778a4a4acd5382f7a3ab830104f77f88e14
+        "docs: v0.4.2 model review — lock order, D-36 proposal, test plan corrections"
+git status --porcelain     → 0 satır (temiz); stage edilmiş bir şey yok
+git diff --check           → çıktı yok (OK)
+git diff --cached --check  → çıktı yok (OK)
+git remote -v              → boş (remote yok)
+Tag
+Tür
+Hedef commit
+docs-v0.1
+annotated
+57bb7e1
+docs-v0.2
+annotated
+77c0e90
+docs-v0.3
+annotated
+1d592b6
+docs-v0.4
+annotated
+6d89db3
+docs-v0.4.1
+annotated
+8f3242e
+docs-v0.4.2
+lightweight (önceden beri böyle)
+48808f3
+docs-v0.4.2-model-review
+annotated
+4e87c77 (HEAD)
 
-```
-## docs/v0.4.2-model-review
-HEAD  4e87c778a4a4acd5382f7a3ab830104f77f88e14
-      4e87c77 docs: v0.4.2 model review — lock order, D-36 proposal, test plan corrections
-tag   docs-v0.4.2-model-review (HEAD)
-git status --porcelain       → 0 satır (çalışma ağacı temiz)
-git diff / git diff --cached → boş (stage edilmiş bir şey yok)
-stash                        → 0
-```
+2. Bu turdaki üç düzeltme
 
-## 2. Unified diff'in tamamı (beş dosya)
+1. PROJECT_STATUS.md, arşiv listesi. Başlık satırına "v0.4.2 in git tag docs-v0.4.2 and archive/docs-v0.4.2/" eklendi. Bunu eklemeden önce arşivin gerçekten var olduğunu ve tag'le aynı olduğunu kontrol ettim:
 
-```diff
+• archive/docs-v0.4.2/ içindeki 50 doküman, docs-v0.4.2 tag'indeki 50 dosyayla byte düzeyinde aynı.
+• SHA256SUMS kontrolü geçti.
+• ARCHIVE_NOTE.md de klasörün tag'in (48808f3) kopyası olduğunu söylüyor.
+
+Yeni arşiv oluşturmadım, mevcut arşivlere dokunmadım.
+
+2. DEVELOPMENT_GUIDE.md, §5.3 başlığı.
+
+• Değerlendirme: [VERIFY current capabilities…] işareti tek başına yanıltıcı, çünkü hâlâ bekleyen bir doğrulama varmış izlenimi veriyor. Ama §5.3'ün dört maddesinden yalnızca ilk ikisi AI Studio'ya özgü. Son ikisi her AI ortamı için geçerli genel kurallar: "Never let an AI environment regenerate whole apps…" ve "After every import from an AI environment, run the full CI…". Bu yüzden bölümün tamamına "uygulanmaz" demek yanlış olurdu.
+• Yapılan: [VERIFY] işaretini ve bölüm içeriğini olduğu gibi bıraktım, başlığın sonuna şu notu ekledim: "(2026-12-05) AI Studio is not used (D-16 = (a)): the first two items are not applied in the current workflow; the last two rules still apply to any AI environment."
+• Kendi hatamı da düzelttim: önceki taslakta satır 4'e "§5.3 does not apply" yazmıştım; yukarıdaki nedenle bu fazla geniş bir ifadeydi. Satır 4 artık "the AI Studio checks of §5.3 are not applied" diyor. Değişiklik aynı konunun içinde, ama senin açıkça istediğin bir şey değildi; bu yüzden ayrıca belirtiyorum.
+• Başlık metni değişince başlığın bağlantı adresi (anchor) de değişir. Bu başlığa bağlantı veren bir doküman yok; PHASE_00'daki P0-18 "§5.3" diyerek atıf yapıyor, bu atıf etkilenmiyor.
+
+3. PROJECT_STATUS.md, Repository satırı. "No remote repository and no push permission yet" kararı korundu. Arkasına şu cümle eklendi: "The GitHub repository M7madGamer/desktop-tutorial is used only to transfer reports and files; it is not the project repository and not a remote of it (this repository has no remote configured)."
+
+3. Beş dosyanın güncel diff'i
+
 --- a/docs/OPEN_QUESTIONS.md
 +++ b/docs/OPEN_QUESTIONS.md
 @@ -1,16 +1,14 @@
@@ -62,7 +100,7 @@ stash                        → 0
  # Project Status
  
 -> Last updated: 2026-12-04 · Document set **v0.4.2** (R2 consistency revision of v0.4.1). v0.1 is preserved in git tag `docs-v0.1` and `archive/docs-v0.1/`; v0.2 in git tag `docs-v0.2` and `archive/docs-v0.2/`; v0.3 in git tag `docs-v0.3` and `archive/docs-v0.3/`; v0.4 in git tag `docs-v0.4` and `archive/docs-v0.4/`; v0.4.1 in git tag `docs-v0.4.1` and `archive/docs-v0.4.1/`.
-+> Last updated: 2026-12-05 · Document set **v0.4.2** (R2 consistency revision of v0.4.1), model-review revision tagged `docs-v0.4.2-model-review` (commit 4e87c77), owner decisions of 2026-12-05 recorded after it. v0.1 is preserved in git tag `docs-v0.1` and `archive/docs-v0.1/`; v0.2 in git tag `docs-v0.2` and `archive/docs-v0.2/`; v0.3 in git tag `docs-v0.3` and `archive/docs-v0.3/`; v0.4 in git tag `docs-v0.4` and `archive/docs-v0.4/`; v0.4.1 in git tag `docs-v0.4.1` and `archive/docs-v0.4.1/`.
++> Last updated: 2026-12-05 · Document set **v0.4.2** (R2 consistency revision of v0.4.1), model-review revision tagged `docs-v0.4.2-model-review` (commit 4e87c77), owner decisions of 2026-12-05 recorded after it. v0.1 is preserved in git tag `docs-v0.1` and `archive/docs-v0.1/`; v0.2 in git tag `docs-v0.2` and `archive/docs-v0.2/`; v0.3 in git tag `docs-v0.3` and `archive/docs-v0.3/`; v0.4 in git tag `docs-v0.4` and `archive/docs-v0.4/`; v0.4.1 in git tag `docs-v0.4.1` and `archive/docs-v0.4.1/`; v0.4.2 in git tag `docs-v0.4.2` and `archive/docs-v0.4.2/`.
  
  ## Current state
  
@@ -74,7 +112,7 @@ stash                        → 0
 +| Application code | None. Implementation is blocked until D-00 is complete (R-23 open). |
  | Paid infrastructure | None created. None may be created without explicit owner approval. |
 -| Repository | Documentation only: a local git repository holds `docs/` (v0.1 commit tagged `docs-v0.1`; v0.2 tagged `docs-v0.2` on branch `docs/v0.2-review-revisions`; v0.3 tagged `docs-v0.3` on branch `docs/v0.3-review-revisions`; v0.4 tagged `docs-v0.4` on branch `docs/v0.4-review-revisions`; v0.4.1 tagged `docs-v0.4.1` on branch `docs/v0.4.1-review`; v0.4.2 on branch `docs/v0.4.2-review`; none pushed) and `archive/docs-v0.1/` … `archive/docs-v0.4.1/`. No application repository exists. |
-+| Repository | Documentation only: a local git repository holds `docs/` (v0.1 commit tagged `docs-v0.1`; v0.2 tagged `docs-v0.2` on branch `docs/v0.2-review-revisions`; v0.3 tagged `docs-v0.3` on branch `docs/v0.3-review-revisions`; v0.4 tagged `docs-v0.4` on branch `docs/v0.4-review-revisions`; v0.4.1 tagged `docs-v0.4.1` on branch `docs/v0.4.1-review`; v0.4.2 on branch `docs/v0.4.2-review`, tagged `docs-v0.4.2`; model-review revision on branch `docs/v0.4.2-model-review`, tagged `docs-v0.4.2-model-review`; none pushed) and `archive/docs-v0.1/` … `archive/docs-v0.4.2/`; `main` still points at the v0.1 commit. No application code exists. (2026-12-05) The owner proposes keeping code and documentation in one monorepo, as `ARCHITECTURE.md` §3 lays out (`docs/` beside `apps/` and `packages/`); no file has been moved. No remote repository and no push permission yet: push is decided separately at P0-15. |
++| Repository | Documentation only: a local git repository holds `docs/` (v0.1 commit tagged `docs-v0.1`; v0.2 tagged `docs-v0.2` on branch `docs/v0.2-review-revisions`; v0.3 tagged `docs-v0.3` on branch `docs/v0.3-review-revisions`; v0.4 tagged `docs-v0.4` on branch `docs/v0.4-review-revisions`; v0.4.1 tagged `docs-v0.4.1` on branch `docs/v0.4.1-review`; v0.4.2 on branch `docs/v0.4.2-review`, tagged `docs-v0.4.2`; model-review revision on branch `docs/v0.4.2-model-review`, tagged `docs-v0.4.2-model-review`; none pushed) and `archive/docs-v0.1/` … `archive/docs-v0.4.2/`; `main` still points at the v0.1 commit. No application code exists. (2026-12-05) The owner proposes keeping code and documentation in one monorepo, as `ARCHITECTURE.md` §3 lays out (`docs/` beside `apps/` and `packages/`); no file has been moved. No remote repository and no push permission yet: push is decided separately at P0-15. The GitHub repository `M7madGamer/desktop-tutorial` is used only to transfer reports and files; it is not the project repository and not a remote of it (this repository has no remote configured). |
  | External integrations | None verified. See `EXTERNAL_DEPENDENCIES.md`. |
  
  ## Approval gates
@@ -147,54 +185,242 @@ stash                        → 0
  
  > Status: PROPOSED · v0.1 · 2026-12-04
 -> Applies to human developers and AI coding tools alike. If Google AI Studio (or any other AI environment) is used, §5 applies **[DECISION D-16]**.
-+> Applies to human developers and AI coding tools alike. If an AI environment is used, §5 applies. **D-16 answered (2026-12-05): option (a)** — conventional Git repository + an AI coding assistant; Google AI Studio is not used, so §5.3 does not apply (`OPEN_QUESTIONS.md`, *Answered decisions*).
++> Applies to human developers and AI coding tools alike. If an AI environment is used, §5 applies. **D-16 answered (2026-12-05): option (a)** — conventional Git repository + an AI coding assistant; Google AI Studio is not used, so the AI Studio checks of §5.3 are not applied (`OPEN_QUESTIONS.md`, *Answered decisions*).
  
  ## 1. Workflow
  1. Pick **one task** from the current phase file (`phases/PHASE_0X.md`, IDs like `P3-07`).
+@@ -68,7 +68,7 @@
+ ACCEPTANCE: <copied acceptance criteria>.
+
+-### 5.3 Google AI Studio specifics [VERIFY current capabilities before relying on them]
++### 5.3 Google AI Studio specifics [VERIFY current capabilities before relying on them] · (2026-12-05) AI Studio is not used (D-16 = (a)): the first two items are not applied in the current workflow; the last two rules still apply to any AI environment.
+
+• Check (Phase 0) whether the current AI Studio build environment can: run a Node/Express server, connect to PostgreSQL, run migrations and Vitest, and export a project that runs unchanged locally. Record the result in EXTERNAL_DEPENDENCIES.md (new item EXT-DEV-01).
+• If any of these is missing: use AI Studio only for isolated front-end components (inside packages/ui or a single page), then copy them into the repo through a normal PR with tests. Backend, migrations and finance code are developed in a conventional environment.
+• Never let an AI environment regenerate whole apps on top of existing working code. Changes enter through PRs into the Git repository, which is the source of truth.
+Toplam: 5 dosya, 23 satır eklendi, 18 satır silindi.
+
+## 4. Bu turda değişen dosyaların tam içeriği
+
+Beş dosyanın tam hâli eklerde. Aşağıda bu turda değişen iki dosyanın tamamı var; diğer üçü önceki turda gönderdiğim hâlleriyle aynı.
+
+### PROJECT_STATUS.md (taslak)
+
+```markdown
+# Project Status
+
+> Last updated: 2026-12-05 · Document set **v0.4.2** (R2 consistency revision of v0.4.1), model-review revision tagged `docs-v0.4.2-model-review` (commit 4e87c77), owner decisions of 2026-12-05 recorded after it. v0.1 is preserved in git tag `docs-v0.1` and `archive/docs-v0.1/`; v0.2 in git tag `docs-v0.2` and `archive/docs-v0.2/`; v0.3 in git tag `docs-v0.3` and `archive/docs-v0.3/`; v0.4 in git tag `docs-v0.4` and `archive/docs-v0.4/`; v0.4.1 in git tag `docs-v0.4.1` and `archive/docs-v0.4.1/`; v0.4.2 in git tag `docs-v0.4.2` and `archive/docs-v0.4.2/`.
+
+## Current state
+
+| Item | State |
+|------|-------|
+| Overall stage | **Planning — D-00 architecture package conditionally approved (2026-12-05); D-00 not complete.** R-23 is not accepted and stays open; while it is open, Phase 0 does not start (`OPEN_QUESTIONS.md` D-00). The documentation revisions are not approval of Phase 0, and passing document checks does not mean production readiness. |
+| Application code | None. Implementation is blocked until D-00 is complete (R-23 open). |
+| Paid infrastructure | None created. None may be created without explicit owner approval. |
+| Repository | Documentation only: a local git repository holds `docs/` (v0.1 commit tagged `docs-v0.1`; v0.2 tagged `docs-v0.2` on branch `docs/v0.2-review-revisions`; v0.3 tagged `docs-v0.3` on branch `docs/v0.3-review-revisions`; v0.4 tagged `docs-v0.4` on branch `docs/v0.4-review-revisions`; v0.4.1 tagged `docs-v0.4.1` on branch `docs/v0.4.1-review`; v0.4.2 on branch `docs/v0.4.2-review`, tagged `docs-v0.4.2`; model-review revision on branch `docs/v0.4.2-model-review`, tagged `docs-v0.4.2-model-review`; none pushed) and `archive/docs-v0.1/` … `archive/docs-v0.4.2/`; `main` still points at the v0.1 commit. No application code exists. (2026-12-05) The owner proposes keeping code and documentation in one monorepo, as `ARCHITECTURE.md` §3 lays out (`docs/` beside `apps/` and `packages/`); no file has been moved. No remote repository and no push permission yet: push is decided separately at P0-15. The GitHub repository `M7madGamer/desktop-tutorial` is used only to transfer reports and files; it is not the project repository and not a remote of it (this repository has no remote configured). |
+| External integrations | None verified. See `EXTERNAL_DEPENDENCIES.md`. |
+
+## Approval gates
+
+| Gate | Required before | Status |
+|------|-----------------|--------|
+| G0 — Architecture & roadmap approval (this document set) | Any code (Phase 0) | **Not complete** (2026-12-05): architecture package conditionally approved; D-16 and D-19 answered; R-22 accepted for the pilot; R-23 open — Phase 0 does not start while it is open |
+| G1 — Priority-2 decisions in `OPEN_QUESTIONS.md` answered (D-02, D-07, D-09, D-11, D-13, D-14, D-15, D-17, D-18) plus D-04, D-05, D-20 | Phase 3 (checkout) design freeze | Pending |
+| G2 — Pilot geography + courier model verified (EXT-LOG-*, incl. EXT-LOG-05 run-sheet workflow); D-28, D-29 defaults approved | Phase 4 start | Pending |
+| G3 — Hosting provider + legal/sanctions review (EXT-LEGAL-*, EXT-INFRA-*) | Any paid infrastructure / staging deploy | Pending |
+| G4 — Accountant review of `FINANCIAL_SYSTEM.md` chart of accounts, postings (T1–T18) and treasury rules | Phase 5 start | Pending |
+| G5 — Pilot launch readiness checklist (`phases/PHASE_06.md`), incl. owner-approved thresholds D-22…D-29 and staffed maker-checker roles | Public pilot | Pending |
+| G6 — Sham Cash documentation + merchant agreement obtained | Phase 7 start | Blocked (external) |
+
+## Phase tracker
+
+A phase moves to **Complete** only when every acceptance criterion is met and CI is green. "Code generated" is not a status.
+
+| Phase | Title | Status | Started | Completed |
+|-------|-------|--------|---------|-----------|
+| 0 | Foundations & verification spikes | Not started | — | — |
+| 1 | Identity, access control & seller onboarding | Not started | — | — |
+| 2 | Catalog, inventory & storefront browsing | Not started | — | — |
+| 3 | Cart, checkout & order management | Not started | — | — |
+| 4 | Ledger core, run-sheet delivery & COD collection | Not started | — | — |
+| 5 | Settlement, payouts, returns & refunds | Not started | — | — |
+| 6 | Operations hardening & pilot launch | Not started | — | — |
+| 7 | Sham Cash integration | **Blocked** (EXT-PAY-*) | — | — |
+
+## Change log
+
+| Date | Change | Reference |
+|------|--------|-----------|
+| 2026-12-04 | Owner abandoned the earlier Google AI Studio plan. Clean-slate documentation set v0.1 created from the owner's stated requirements. | — |
+| 2026-12-04 | Candidate tables `seller_ledger_entries` and `platform_ledger_entries` replaced by a single double-entry general ledger (`ledger_accounts` / `ledger_transactions` / `ledger_entries`). | ADR-006 |
+| 2026-12-04 | Added a Phase 7 (Sham Cash), marked blocked; the six delivery phases (0–6) end at pilot launch. | `MASTER_PLAN.md` |
+| 2026-12-04 | Proposed React Router framework mode (SPA first, SSR-ready) for the storefront — awaiting approval. *(Superseded in v0.2.)* | ADR-009 |
+| 2026-12-04 | v0.1 baseline preserved: git commit tagged `docs-v0.1` and byte-identical copy with SHA-256 sums in `archive/docs-v0.1/`. | — |
+| 2026-12-04 | **v0.2 — review Decision 1 (maker-checker):** status-bound CHECKs with explicit `IS NOT NULL`; write-once approver columns and allowed transitions by trigger; ledger-level approval backstop; privileged role grants via DB-enforced two-person requests; limits of DB enforcement documented with organisational controls. | ADR-013; `DATABASE_DESIGN.md` §3.1, §3.14, §3.16; `AUTH_AND_ACCESS_CONTROL.md` §4.3–4.4 |
+| 2026-12-04 | **v0.2 — review Decision 2 (ledger):** header-level deferred balance check (≥ 2 entries, balanced per version); same-transaction rule for entries (`created_xact`); per-entry trigger removed; `app_runtime` not owner/superuser; new tests. | ADR-006 (revised); `DATABASE_DESIGN.md` §1, §3.13; `TESTING_STRATEGY.md` §4.1 |
+| 2026-12-04 | **v0.2 — review Decision 3 (D-10 = b):** release only after remittance or approved write-off; write-off ≠ payout authorisation; treasury rules P1–P6, buffer, coverage alert/freeze, snapshots, transfers; shortage SLA, budget and limits as owner-approved configurable defaults. | ADR-014; `FINANCIAL_SYSTEM.md` T4–T6, T17–T18, §8; D-22…D-27 |
+| 2026-12-04 | **v0.2 — review Decision 4 (currency):** original and converted snapshots on collections and refunds; tender lines for mixed old/new banknotes; cash rounding rules; no factor or date finalised before verification. | ADR-005 (revised); `CURRENCY.md` §1, §2, §6; `DATABASE_DESIGN.md` §3.5, §3.12, §3.14 |
+| 2026-12-04 | **v0.2 — review Decision 5 (SEO):** public catalog routes server-rendered from the pilot (React Router framework mode, subject to spike P0-20); meta-tag injector dropped; caching, canonical, hreflang, JSON-LD, hydration and security rules; no Next.js without a separate justification. D-03 answered. | ADR-009 (rewritten); `STOREFRONT.md` §2, §5; `DEPLOYMENT.md` §3 |
+| 2026-12-04 | **v0.2 — review Decision 6 (courier):** offline courier PWA deferred beyond the pilot; run-sheet / operations-entry workflow; customer-controlled delivery code never printed or shown to staff; audited manual events; supervisor confirmation of high-risk deliveries; append-only corrections with approved reversals; evidence storage and retention. | ADR-015; `LOGISTICS_SYSTEM.md` §5–6; `COD_LIFECYCLE.md` §3.3, §4.1; D-28…D-30 |
+| 2026-12-04 | v0.2 baseline preserved: tag `docs-v0.2` and byte-identical copy with SHA-256 sums in `archive/docs-v0.2/`; v0.3 work on branch `docs/v0.3-review-revisions`. | `archive/docs-v0.2/ARCHIVE_NOTE.md` |
+| 2026-12-04 | **v0.3 — second review, Finding 1 (critical, delivery code):** the v0.2 code was relayed through courier, paper, scan and keyer, so "never shown to staff" was false. Withdrawn. Delivery is applied only on the customer's own authenticated confirmation with a non-secret handover reference (R1/R1′) or on a keyed report plus a staff-attested call by a non-keyer (R2; two callers for high value); contradictions are incidents; alternatives (IVR, SMS, staff call, QR, signature) compared; offline handling, fraud controls and data lifecycle documented. | ADR-015 rev.; `LOGISTICS_SYSTEM.md` §5.4; `COD_LIFECYCLE.md` §3.3; `DATABASE_DESIGN.md` §3.11; D-12, D-29, D-31, D-32; EXT-INFRA-08; R-20, R-22, R-23 |
+| 2026-12-04 | **v0.3 — Finding 2 (financial immutability):** deny-by-default column allowlist per status transition (`approval_mutable_columns`); final records fully immutable; child rows locked; cancel/fail columns added; controlled changes for financial settings and cash-location/bank-account flags; append-only record corrections; payout-method details frozen; commission rules can only be ended. | ADR-013 rev.; `DATABASE_DESIGN.md` §3.16, §3.16d; BR-FIN-019…021; D-33; R-24 |
+| 2026-12-04 | **v0.3 — Finding 3 (currency versions):** `guard_currency_version` trigger — planned → active → legacy → retired only, approval by a second user, definition and approval metadata frozen; activation inside the cutover transaction; denominations verified and frozen. | ADR-005 rev., ADR-013 rev.; `DATABASE_DESIGN.md` §3.16b; `CURRENCY.md` §2, §6; BR-CUR-011; R-25 |
+| 2026-12-04 | **v0.3 — Finding 4 (cash arithmetic):** numeric intermediates (no bigint overflow), reduced bounded factors from `version_factor()`, exact conversion for physical cash (rejected, never rounded), cash-increment and denomination checks, numeric aggregate equality at commit, tender lines only in the applying transaction. | ADR-005 rev.; `DATABASE_DESIGN.md` §3.12, §3.16c; `CURRENCY.md` §2, §6.3, §7; BR-CUR-009, BR-CUR-010 |
+| 2026-12-04 | **v0.3 — Finding 5 (snapshots):** freeze triggers on orders, vendor orders, order items, payments, collections and refunds; INSERT-time source checks; exact posting and due CHECKs; `guard_due_change` must match the history row and `version_factor()` exactly. | `DATABASE_DESIGN.md` §3.16a; BR-CUR-012; `TESTING_STRATEGY.md` §4.1d |
+| 2026-12-04 | v0.3 baseline preserved: tag `docs-v0.3` and byte-identical copy with SHA-256 sums in `archive/docs-v0.3/`; v0.4 work on branch `docs/v0.4-review-revisions` (local commit, not pushed). | `archive/docs-v0.3/ARCHIVE_NOTE.md` |
+| 2026-12-04 | **v0.4 — third review, issue 1 (`collected_at`):** `collected_at`, delivered times, return window, seller hold and the legacy-tender deadline test use only the server-recorded `created_at` of the basis confirmation (customer for R1/R1′, the later staff call for R2); courier `occurred_at` is evidence only; `created_at` / `recorded_at` forced to server time; `check_collected_at`; BR-LOG-015; D-34 for legacy notes confirmed after the deadline. | `LOGISTICS_SYSTEM.md` §5.4.10, §5.5; `COD_LIFECYCLE.md` §3.3.4; `DATABASE_DESIGN.md` §3.11, §3.12; ADR-015 v0.4 |
+| 2026-12-04 | **v0.4 — issue 2 (denominations):** tender lines itemized with denomination kind, face value and piece count, FK to `currency_denominations`, approved and `accepted_in_cash`, one line per denomination; unitemized line only in the active version outside coexistence; `cash_increment_minor` = smallest accepted denomination that divides all others (replaces the gcd rule); D-35. | `CURRENCY.md` §2, §6.3, §7; `DATABASE_DESIGN.md` §3.12, §3.16b; ADR-005 v0.4; BR-CUR-010 |
+| 2026-12-04 | **v0.4 — issue 3 (R2 eligibility):** one canonical R2 rule — keyed report; gate E1 window expired / E2 recipient not account holder / E3 reference locked / E4 customer dispute; no customer `received_paid` / `not_received`; independent caller(s); two-call line = high value or `orders.risk_hold`. Same text in logistics, COD and DB triggers; new frozen `orders.risk_hold`, `orders.recipient_is_account_holder`; `R2_NOT_ELIGIBLE`; BR-LOG-016, FR-C-14. | `LOGISTICS_SYSTEM.md` §5.4.7; `COD_LIFECYCLE.md` §3.1, §3.3.3; `DATABASE_DESIGN.md` §3.9, §3.11 |
+| 2026-12-04 | **v0.4 — issue 4 (D-33 scope):** `failure_reason` of payouts and refunds removed from `correctable_reference_columns` (narrative, not a reference); seed = three `external_reference` columns; deposit reference left open in D-33. | `DATABASE_DESIGN.md` §3.16d; ADR-013 v0.4; `OPEN_QUESTIONS.md` D-33 |
+| 2026-12-04 | **v0.4 — issue 5 (stale wording):** "cash collection against the customer's code" (MASTER_PLAN §3.1) and "code lockout" (PHASE_06 acceptance 5a) corrected; historical change notes kept. | `MASTER_PLAN.md`, `phases/PHASE_06.md` |
+| 2026-12-04 | v0.4 baseline preserved: tag `docs-v0.4` and byte-identical copy with SHA-256 sums in `archive/docs-v0.4/`; v0.4.1 work on branch `docs/v0.4.1-review` (local commit, not pushed). | `archive/docs-v0.4/ARCHIVE_NOTE.md` |
+| 2026-12-04 | **v0.4.1 — banknote mathematics verified:** the rule "smallest accepted note divides all others" makes the payable amounts exactly the multiples of that note (proof + brute force on 3 000 random sets); the reviewer's {100, 200, 500} example pays 300 as 3 × 100 or 100 + 200; the rule proves payability, not which notes were paid, so unitemized lines are defined precisely and limited; denomination withdrawal mid-version opened as D-35(4). | `CURRENCY.md` §2, §7; `DATABASE_DESIGN.md` §3.16b; ADR-005 v0.4.1 note; `TESTING_STRATEGY.md` §4.1c |
+| 2026-12-04 | **v0.4.1 — R2 independence:** gap found by the model — a staff call saying "not received" did not block R2; now an incident (BR-LOG-013). Callers excluded against every keyer of the attempt, checked again at application. Independence table; accounts ≠ people stated as residual risk; correction confirmer as caller and shift staffing opened as D-36. | `LOGISTICS_SYSTEM.md` §5.4.7; `COD_LIFECYCLE.md` §3.3.3; `DATABASE_DESIGN.md` §3.11; `TESTING_STRATEGY.md` §4.4a |
+| 2026-12-04 | **v0.4.1 — `collected_at`:** server stamps use `clock_timestamp()` (wall clock at insert) instead of `now()` (transaction start, which an open transaction could hold in the past), also for the confirmation-window tests; `check_collected_at` also checks the return window and seller hold. | `DATABASE_DESIGN.md` §3.11, §3.12; `LOGISTICS_SYSTEM.md` §5.4.10 |
+| 2026-12-04 | **v0.4.1 — decisions:** D-34 and D-35 marked as not blocking D-00, with the phase each must precede; defaults marked as proposals; "What blocks D-00" list added. Model tests (59 checks) executed; database tests not executable (no schema). | `OPEN_QUESTIONS.md`; `TESTING_STRATEGY.md` §4.4a |
+| 2026-12-04 | v0.4.1 baseline preserved: tag `docs-v0.4.1` and byte-identical copy with SHA-256 sums in `archive/docs-v0.4.1/`; v0.4.2 work on branch `docs/v0.4.2-review` (local commit, not pushed). | `archive/docs-v0.4.1/ARCHIVE_NOTE.md` |
+| 2026-12-04 | **v0.4.2 — R2 consistency:** E4 (dispute as gate), customer `not_received` (blocks R2) and the matrix row applying R2 after E4 + correction stated as one workflow. R2 has two paths: D (keyed delivered report; gates E1–E3) and F (applied failure + customer dispute + confirmed correction to `delivered`; gate E4 only). `not_received` blocks both; the handover reference is voided when a failure is applied; a confirmed failure → delivered correction applies nothing; disputes and staff calls: claim vs. verification. No new feature, endpoint, field or error code. | `LOGISTICS_SYSTEM.md` §5.4.7, §5.4.11; `COD_LIFECYCLE.md` §3.3, §4; `DATABASE_DESIGN.md`; `API_CONTRACTS.md` |
+| 2026-12-04 | **v0.4.2 — tests and decisions:** model re-run (66 checks incl. R2-23, all E4 scenarios and all 26 v0.4.1 rows; exhaustive property check over 2 400 reachable states, 0 violations); database tests not executable (no schema). D-36 kept open; D-37 (self-contradicting customer; mistyped failure without dispute) added with interim rules; neither blocks D-00. | `TESTING_STRATEGY.md` §4.4b; `OPEN_QUESTIONS.md` |
+| 2026-12-04 | **v0.4.2 model review** (branch `docs/v0.4.2-model-review`; v0.4.2 preserved as tag `docs-v0.4.2` and `archive/docs-v0.4.2/`): the row above overstated the check — it was a bounded check over 2 400 generated combinations, of which 52 are reachable. Model corrected (path F requires an applied failure; staff-call insert rules; D-37(a) sequence) and re-run: 148 checks and a reachability search over 161 778 states, 0 violations; database tests still not executable. D-37(a) dispute stated as an accepted evidence/incident record; no rule or decision added. | `TESTING_STRATEGY.md` §4.4c; `verification/` |
+| 2026-12-05 | Model-review revision committed (4e87c77) and tagged `docs-v0.4.2-model-review` (annotated; no archive copy; not pushed). | `DATABASE_DESIGN.md` §4.1; `TESTING_STRATEGY.md` §4.4 |
+| 2026-12-05 | **Owner decisions:** D-00 architecture package conditionally approved (modular monolith, Express, PostgreSQL, Drizzle, Firebase Auth, phases 0–6, Phase 7 blocked; not production readiness); R-22 accepted for the pilot; R-23 **not** accepted, open — D-00 not complete and Phase 0 does not start while it is open; mitigation options with technical and financial effects to be presented. D-16 = (a), AI Studio not used (EXT-DEV-01 not applicable), local free tools. D-19 accepted, with Supertest, Testcontainers / Docker Postgres and fast-check; no paid plan enabled automatically. Push not permitted (decided at P0-15). Human reviewer not yet named; AI review does not replace it. | `OPEN_QUESTIONS.md` D-00, D-16, D-19; `RISK_REGISTER.md` R-22, R-23; `EXTERNAL_DEPENDENCIES.md` EXT-DEV-01; `DEVELOPMENT_GUIDE.md` (status note) |
+
+## Known blockers
+
+1. No verified information yet on: Firebase/Google service reachability from Syrian networks, SMS/OTP delivery to +963 numbers, courier companies, SYP redenomination details, Sham Cash merchant API, applicable e-commerce/tax/data-protection law. See `EXTERNAL_DEPENDENCIES.md`.
+2. Owner decisions pending — see `OPEN_QUESTIONS.md`. **D-00 is not complete:** its architecture package is conditionally approved (2026-12-05), but R-23 is not accepted and stays open, so Phase 0 does not start. What blocks D-00 itself is listed in `OPEN_QUESTIONS.md` ("What blocks D-00").
+3. (v0.2) Configurable thresholds D-22…D-30 need owner-approved values before the phases that use them. (v0.3) Also D-31…D-33. (v0.4) Also D-34 (legacy notes confirmed after the tender deadline) and D-35 (tender itemization, denomination sets); D-33 partly open (deposit reference). (v0.4.1) D-35(4) and D-36 added. (v0.4.2) D-37 added; none of D-34…D-37 blocks D-00.
+4. (2026-12-05) No human reviewer with PostgreSQL / financial-system experience is named yet. `DEVELOPMENT_GUIDE.md` (§4, §5.1) requires human review of migrations and of ledger, finance, COD, auth and upload code; AI review is not counted as human review. This stays open until the owner names a reviewer.
+5. (2026-12-05) No remote repository and no push permission; CI (P0-15) needs both — owner decision at P0-15.
+
+DEVELOPMENT_GUIDE.md (taslak)
+
+# Development Guide — Conventions and AI-Assisted Workflow
+
+> Status: PROPOSED · v0.1 · 2026-12-04
+> Applies to human developers and AI coding tools alike. If an AI environment is used, §5 applies. **D-16 answered (2026-12-05): option (a)** — conventional Git repository + an AI coding assistant; Google AI Studio is not used, so the AI Studio checks of §5.3 are not applied (`OPEN_QUESTIONS.md`, *Answered decisions*).
+
+## 1. Workflow
+1. Pick **one task** from the current phase file (`phases/PHASE_0X.md`, IDs like `P3-07`).
+2. Create a branch `p3-07-short-name`.
+3. Implement only that task's scope, plus its tests and doc updates.
+4. Run locally: `pnpm typecheck && pnpm lint && pnpm test && pnpm test:int`.
+5. Open a PR using the template (task ID, what changed, BR-IDs covered, test evidence, migration notes).
+6. CI green + review → merge → tick the task in the phase file.
+
+## 2. Coding conventions (backend)
+- **Module boundaries:** import other modules only via `modules/<name>/index.ts`. Never write another module's tables.
+- **Services** take `(tx, input, actor)`; are pure of Express; return domain objects; throw typed `DomainError(code, details)`.
+- **Mutations** run in `withTransaction`. Status changes use guarded updates (`WHERE status = $expected`).
+- **Money:** only `packages/money` types (`Money`, `bigint`). No `number` for amounts; no floats; no `toFixed`. JSON boundary uses strings.
+- **Ledger:** only `ledger.post()` via a named posting-rule builder. Never insert ledger rows directly.
+- **Time:** inject `clock.now()`. No `new Date()` in business logic.
+- **IDs:** `ids.newId()` (UUIDv7).
+- **Validation:** zod schemas from `packages/contracts` at the route edge. `.strict()` objects.
+- **Errors:** never leak stack traces or SQL to clients; log with `requestId`.
+- **Logging:** no PII; use the logger's redaction.
+- **Dependencies:** adding a runtime dependency needs a one-line justification in the PR. Prefer the existing stack.
+
+## 3. Coding conventions (frontend)
+- Logical CSS only (`I18N_RTL_GUIDE.md` §3.2). Semantic tokens only.
+- Every user-visible string goes through i18n; Arabic first.
+- Server state through TanStack Query hooks generated per contract; no ad-hoc `fetch`.
+- Prices only via `<Price>`; money input only via `<MoneyInput>`.
+- Every data view implements loading/empty/error/offline states (`DESIGN_SYSTEM.md` §3).
+
+## 4. Database changes
+- Edit Drizzle schema → `pnpm db:generate` → **read the SQL** → add hand-written SQL migration for triggers/constraints if needed → `pnpm db:migrate` → tests.
+- Never edit a merged migration. Never use `drizzle-kit push` against shared databases.
+- Migrations touching `ledger_*`, `payouts`, `refunds`, `cod_*`, `inventory_*` require a second reviewer.
+
+## 5. Working with AI coding tools (including Google AI Studio)
+
+### 5.1 Ground rules
+1. **One task per session.** Give the tool the task ID and its acceptance criteria, not "build the checkout".
+2. **Always provide context files** in the prompt: the task block from the phase file, the relevant sections of `DATABASE_DESIGN.md` / topic doc, the module's `index.ts`, and the existing files to modify.
+3. **List files allowed to change.** Anything else must stay untouched. Reject outputs that rewrite unrelated files.
+4. **Never paste secrets**, real customer data, or production config into an AI tool.
+5. **Tests first or alongside.** The output must include tests that fail without the change.
+6. **Human review is mandatory** for: migrations, ledger/finance/COD code, auth/permissions, file upload handling.
+7. **No invented integrations.** If the tool proposes calling a payment/courier/SMS API, reject it unless the API is listed as Verified in `EXTERNAL_DEPENDENCIES.md`.
+8. **Keep exports runnable.** Code must run with standard commands (`pnpm install`, `pnpm dev`, `pnpm test`) outside the AI environment.
+
+### 5.2 Prompt template
+
+```
+ROLE: You are implementing task <ID> in the Souq Al-Sham monorepo.
+READ FIRST (provided below): <phase task block>, <doc sections>, <existing files>.
+SCOPE: Only change/create these files: <list>. Do not modify any other file.
+RULES:
+- TypeScript strict. Money = bigint minor units via packages/money; never floats.
+- Use Tailwind logical utilities only (ms/me/ps/pe/start/end); all strings via i18n (ar first).
+- Mutations inside withTransaction; guarded status updates; idempotency where specified.
+- Do not add dependencies unless listed: <allowed deps>.
+- Do not call any external API not listed as verified.
+DELIVERABLES:
+1. Code changes (full file contents for each file in scope).
+2. Tests: <test names / BR-IDs to cover>.
+3. Commands to run: pnpm typecheck && pnpm lint && pnpm test && pnpm test:int
+4. A short note listing assumptions and anything left undone.
+ACCEPTANCE: <copied acceptance criteria>.
 ```
 
-## 3. Dosya bazında değişiklikler
+### 5.3 Google AI Studio specifics **[VERIFY current capabilities before relying on them]** · *(2026-12-05) AI Studio is not used (D-16 = (a)): the first two items are not applied in the current workflow; the last two rules still apply to any AI environment.*
+- Check (Phase 0) whether the current AI Studio build environment can: run a Node/Express server, connect to PostgreSQL, run migrations and Vitest, and export a project that runs unchanged locally. Record the result in `EXTERNAL_DEPENDENCIES.md` (new item EXT-DEV-01).
+- If any of these is missing: use AI Studio only for **isolated front-end components** (inside `packages/ui` or a single page), then copy them into the repo through a normal PR with tests. Backend, migrations and finance code are developed in a conventional environment.
+- Never let an AI environment regenerate whole apps on top of existing working code. Changes enter through PRs into the Git repository, which is the source of truth.
+- After every import from an AI environment, run the full CI locally before opening the PR.
 
-| Dosya | Eski + yeni satır | Ne değişiyor |
-|---|---|---|
-| OPEN_QUESTIONS.md | 11 | C10 notuna "2026-12-05 kararları tag'den sonra kaydedildi" cümlesi eklendi. Durum satırına 2026-12-05 kararları eklendi. D-00 satırına koşullu onayın kapsamı, R-22'nin kabulü, R-23'ün açık olduğu, D-00'ın tamamlanmadığı ve Phase 0'ın başlamadığı yazıldı. D-16 ve D-19, Priority 1'den *Answered decisions* tablosuna taşındı. "What blocks D-00" bölümüne bir durum maddesi eklendi; kuralın kendisi değişmedi. |
-| PROJECT_STATUS.md | 16 | Tarih 2026-12-05 oldu. Genel aşama ve uygulama kodu satırları "koşullu onay, D-00 tamamlanmadı" diyor. Repository satırına tag'ler, `main`, monorepo önerisi ve push yasağı eklendi. G0 "Not complete" oldu. İki değişiklik kaydı satırı eklendi. Engel 2 güncellendi; insan denetçi (4) ve remote/push (5) için iki yeni engel maddesi eklendi. Başlıktaki arşiv listesi önceki hâliyle kaldı. |
-| RISK_REGISTER.md | 6 | Başlık notu eklendi. R-22: pilot için kabul edildi, risk kapanmadı. R-23: kabul edilmedi, açık; Phase 0 başlamaz. |
-| EXTERNAL_DEPENDENCIES.md | 4 | Başlık notu eklendi. EXT-DEV-01 "Not applicable" oldu, "Not verified" ibaresi korundu. |
-| DEVELOPMENT_GUIDE.md | 2 | Satır 4'teki `[DECISION D-16]` etiketi yerine "D-16 answered: (a)" ve "§5.3 does not apply" yazıldı. §4, §5.1 ve §5.3'ün metni değişmedi. |
+## 6. Definition of Done (task)
+- [ ] Scope limited to the task; unrelated files untouched
+- [ ] Types, lint, unit, integration tests green locally and in CI
+- [ ] New/changed BR-IDs covered by named tests
+- [ ] i18n keys in ar/en/tr; RTL checked for UI work
+- [ ] Docs updated (topic doc, `DATABASE_DESIGN.md`, API catalogue) if behaviour/schema changed
+- [ ] Migration reviewed (if any); second reviewer for finance/inventory tables
+- [ ] Phase file task ticked with PR link
 
-## 4. Önceki kararlarımızla tutarlılık kontrolü
+5. Yapılan kontroller
 
-Kontrolleri depo dosyalarını ve taslak kopyaları okuyarak yaptım; hiçbir dosyaya yazmadım.
+Ana depoda yalnızca okuma yaptım. Taslağı deponun scratchpad'deki geçici bir kopyasına uyguladım, kontrolleri orada çalıştırdım ve kopyayı sildim.
 
-| No | Kural | Sonuç |
-|---|---|---|
-| 4 | R-23 kabul edilmiş gibi gösterilmiyor | Yeni metinde R-23 geçen 11 yerin hepsi "not accepted", "open" veya "R-23 open" diyor. "R-23 … accepted" kalıbını olumsuzluk olmadan arayan regex arama boş döndü. |
-| 5 | D-00 tamamlanmadı, Phase 0 başlamadı | Yeni metindeki "Phase 0" ifadelerinin hepsi "does not start" ya da "has not started". "Phase 0 starts" veya "D-00 complete/approved" diyen yeni bir ifade yok. |
-| 6 | R-22 kabul edildi ama kapanmadı | R-22 satırı "This does not close or remove the risk … the trigger to revisit still apply" diyor. Başlıkta "(not closed)" var. |
-| 7 | D-16 ve D-19 mutabakata uygun | D-16 = (a), AI Studio kullanılmıyor, yerel ücretsiz araçlar. D-19 = pnpm, pg-boss, Vitest, Playwright, GitHub Actions, Supertest, Testcontainers/Docker Postgres ve fast-check; ücretli plan otomatik etkinleşmiyor. |
-| 8 | D-36, D-37 ve O1–O4 değişmedi | Bu kimlikleri içeren satırlar (yalnızca yeni eklenen durum satırları hariç) üç dosyada da byte düzeyinde aynı. OPEN_QUESTIONS'ta D-36 sayısı 3 → 3. D-28, D-29, D-31 ve diğer açık kararların satırlarına dokunulmadı. |
-| 9 | İnsan denetçi gereksinimi | Kaldırılmadı. Yeni metin "AI review does not replace / is not counted as human review" diyor ve denetçi henüz atanmadığı için açık bir engel maddesi (4) eklendi. |
-| 10 | Ücretli altyapı | Taslakta bir onay iması yok. Yeni metin "No paid plan or infrastructure is enabled automatically; any paid tier needs a separate owner approval (G3)" diyor. "Paid infrastructure: None created" satırı değişmedi. |
+Kontrol
+Sonuç
+git diff --check, taslak uygulanmış kopyada
+Çıktı yok (OK)
+git diff --check, ana depoda
+Çıktı yok (OK); değişiklik yok
+verification/verify_v042.py, kopyada
+148 kontrolün hepsi geçti. Bu bir doküman ve model kontrolüdür, veritabanı testi değildir
+archive/docs-v0.4.2 ile docs-v0.4.2 tag'i
+50/50 dosya aynı; SHA256SUMS kontrolü geçti
+README, archive/, verification/
+Kopyada da değişmemiş
+Tablo sütun sayıları, satır sonu boşlukları
+Tutarlı; satır sonu boşluğu yok
+OPEN_QUESTIONS, RISK_REGISTER, EXTERNAL_DEPENDENCIES
+Önceki taslakla byte düzeyinde aynı
+R-23
+Yeni metinde her geçtiği yerde "not accepted" veya "open" diyor
+D-00 ve Phase 0
+"Not complete" ve "Phase 0 does not start" ifadeleri değişmedi
+R-22
+"Accepted for the pilot … does not close or remove the risk" ifadesi değişmedi
+D-16 ve D-19
+Satırlar değişmedi
+D-36, D-37, O1–O4
+Değişmedi (önceki turdaki byte karşılaştırması bu dosyalar için hâlâ geçerli)
+İnsan denetçi şartı ve ücretli altyapı ifadeleri
+Değişmedi
 
-**Taslağa girmeyen dokümanlar:**
-- **PHASE_00.md:** "NOT STARTED · Blocked by gate G0 (plan approval, D-00)" diyor. Taslakla uyumlu.
-- **README.md, satır 5:** "D-00 pending" ifadesi kalıyor. Kararın gereği dokunmadım. "Kod yazılamaz" anlamı taslakla çelişmiyor, ama ifade farklı.
-- **LOGISTICS_SYSTEM.md (satır 175), ADR-015 ve PHASE_04.md:** R-23'ü "residual risk" olarak tanımlıyor. Hiçbiri kabul edildiğini söylemiyor; çelişki yok.
+6. Çözülemeyen veya dikkat gerektiren noktalar
 
-**Senin kararını bekleyen iki nokta (önceki mesajda sormuştum, cevap gelmediği için taslakta önceki gibi duruyor):**
-1. `archive/docs-v0.4.2/` depoda var: 52 dosya takip ediliyor ve SHA-256 kontrolü sorunsuz geçti. Repository satırında "`archive/docs-v0.1/` … `archive/docs-v0.4.2/`" yazıyor; bu bilgi doğru. Başlık satırındaki arşiv listesi ise kararın gereği değişmedi.
-2. Değişiklik kaydı satırına R-22 ve DEVELOPMENT_GUIDE atıflarını kendim ekledim; senin istediğin bir değişiklik değil.
+1. GitHub deposu: M7madGamer/desktop-tutorial deposunun varlığını ve içeriğini doğrulamadım; dışarıya istek göndermedim. Dokümandaki cümle senin beyanına dayanıyor. Bu oturumda o depoyu kullanmadım ve ana depoya remote olarak da eklemedim.
+2. Engel 5: "No remote repository and no push permission" ifadesini değiştirmedim. Repository satırındaki yeni cümle, rapor deposunun bu kapsamda olmadığını açıklıyor. İstersen aynı açıklamayı engel 5'e de eklerim; kapsamı aşmamak için eklemedim.
+3. [VERIFY] işareti: Tarihsel içerik olduğu için kaldırmadım; yanıltıcı olmasını başlık notu engelliyor.
+4. README.md satır 5: "D-00 pending" ifadesi kararın gereği olarak kalıyor.
+5. docs-v0.4.2 tag türü: Bu tag lightweight; diğerleri annotated. Önceden beri böyleydi, değiştirmedim.
 
-İkisinden birini istemezsen taslaktan çıkarırım.
-
-## 5. R-23 açık; Phase 0 üzerindeki etkisi
-
-Taslak metindeki zincir şöyle:
-1. "What blocks D-00" kuralı değişmiyor: D-00, kalan risklerin (R-22 ve R-23) kabul edilmesine bağlı. Bu madde taslakta byte düzeyinde aynı.
-2. R-22 kabul edildi. R-23 kabul edilmedi; bu, D-00 satırında, durum maddesinde ve RISK_REGISTER'daki R-23 satırında yazıyor.
-3. Dolayısıyla D-00 tamamlanmadı. Taslakta bunu söyleyen 5 yer var: D-00 satırı, durum maddesi, Overall stage satırı, G0 satırı ve 2 numaralı engel.
-4. G0, "Any code (Phase 0)" için gerekli ve "Not complete" durumunda. PHASE_00 de "Blocked by gate G0" diyor. Yani Phase 0 başlamıyor ve uygulama kodu engelli.
-5. R-23'ü değerlendirdiğim seçeneklerin hiçbiri taslağa onaylanmış önlem olarak girmedi. Seçenek 1, 2 ve 3 onaylanmadı; Seçenek 4 de tek başına R-23'ü çözmüyor.
-
-Diff'i inceleyip ayrıca onay verene kadar hiçbir değişikliği depoya uygulamayacağım.
+Taslağı depoya uygulamak için ayrı onayını bekliyorum. Onay verirsen önce beş dosyayı uygulayıp diff'i yeniden göstereceğim; commit için de ayrıca onay isteyeceğim.
