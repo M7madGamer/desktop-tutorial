@@ -1,30 +1,20 @@
-Claude Code cloud memory is now on for your account. While it's on, cloud sessions can save what they learn about you in memory, and may use memory from your chats. To manage Claude Code's memory or turn it off, open https://claude.ai/customize/memory/apps in a browser signed in to claude.ai, not the app's settings.
+Taslak depoya uygulanmadı. Depoda hiçbir dosya eklenmedi, silinmedi veya değiştirilmedi; stage, commit, tag ve push yapmadım.
 
-Claude Code bulut belleği hesabınızda artık açık. Açık olduğu sürece bulut oturumları sizinle ilgili öğrendiklerini belleğe kaydedebilir ve sohbetlerinizdeki bellekten yararlanabilir. Claude Code'un belleğini yönetmek veya kapatmak için uygulamanın ayarlarını değil, claude.ai'ye giriş yapılmış bir tarayıcıda https://claude.ai/customize/memory/apps adresini açın.
+Beş dosyanın taslak sonrası tam hâlini ve diff dosyasını ek olarak gönderdim. Bunlar depo dışındaki kopyalardır. Diff, bir önceki mesajda gösterdiğimle aynıdır: depodaki dosyalarla yeniden ürettiğimde kayıtlı diff'le birebir eşleşti.
 
-Güncellenmiş taslak hazır; şimdi diff'in tamamını alıp raporu yazıyorum.
+## 1. Git durumu
 
-Güncellenmiş taslak hazır. Depoda hiçbir şey değişmedi: HEAD hâlâ 4e87c77, çalışma ağacı temiz. Stage, commit, tag ve push yapmadım.
+```
+## docs/v0.4.2-model-review
+HEAD  4e87c778a4a4acd5382f7a3ab830104f77f88e14
+      4e87c77 docs: v0.4.2 model review — lock order, D-36 proposal, test plan corrections
+tag   docs-v0.4.2-model-review (HEAD)
+git status --porcelain       → 0 satır (çalışma ağacı temiz)
+git diff / git diff --cached → boş (stage edilmiş bir şey yok)
+stash                        → 0
+```
 
-## Önce iki uyarı
-
-**1. Taslak beş dosyayı değiştiriyor, dört değil.** DEVELOPMENT_GUIDE.md'deki etiketi güncelleme kararın (madde 2) beşinci dosyayı ekliyor. Diğer dördü önceki taslakla aynı dosyalar.
-
-**2. `archive/docs-v0.4.2/` depoda var.** Klasör 78be2c1 commit'iyle eklenmiş ve takip ediliyor. İçindeki `SHA256SUMS` kontrolünü az önce çalıştırdım, sorunsuz geçti. Yani madde 4'teki "mevcut olmadığı için" gerekçesi doğru değil.
-- Kararına uyarak başlık satırındaki arşiv listesine dokunmadım; liste v0.4.1'de bitiyor.
-- Repository satırında `archive/docs-v0.1/` … `archive/docs-v0.4.2/` ifadesini bıraktım, çünkü doğru.
-- Bu ifadenin de çıkarılmasını ya da başlık satırına v0.4.2'nin eklenmesini istersen söylemen yeterli.
-
-## Öncekine göre değişenler
-
-| Dosya | Değişiklik |
-|---|---|
-| DEVELOPMENT_GUIDE.md (yeni) | Satır 4'teki `[DECISION D-16]` etiketi kaldırıldı; yerine "D-16 answered (2026-12-05): option (a)" yazıldı. Aynı cümleye "§5.3 does not apply" eklendi, çünkü §5.3 AI Studio kontrolünü Phase 0 görevi olarak tarif ediyor ve D-16 = (a) ile eskiyor. §5.3'ün kendisi değişmedi. |
-| RISK_REGISTER.md | R-22 satırına "pilot için kabul edildi" notu eklendi. Notta riskin kapanmadığı, kayıtta kaldığı ve önlemlerle yeniden değerlendirme tetikleyicisinin geçerli olduğu açıkça yazıyor. Başlık notu da buna göre güncellendi. |
-| PROJECT_STATUS.md | Arşiv listesi aynı kaldı. Yalnızca 2026-12-05 değişiklik kaydı satırının atıf sütununa R-22 ve DEVELOPMENT_GUIDE eklendi, çünkü bu satır artık o iki yeri de değiştiriyor. Bu senin istemediğin küçük bir tutarlılık eki; istemezsen çıkarırım. |
-| README.md | Dokunulmadı. |
-
-## Diff'in tamamı (beş dosya)
+## 2. Unified diff'in tamamı (beş dosya)
 
 ```diff
 --- a/docs/OPEN_QUESTIONS.md
@@ -163,29 +153,48 @@ Güncellenmiş taslak hazır. Depoda hiçbir şey değişmedi: HEAD hâlâ 4e87c
  1. Pick **one task** from the current phase file (`phases/PHASE_0X.md`, IDs like `P3-07`).
 ```
 
-## Kontroller
+## 3. Dosya bazında değişiklikler
 
-Taslağı deponun geçici bir kopyasına uyguladım, kontrolleri orada çalıştırdım ve kopyayı sildim.
-- `git diff --check` sorun bulmadı; 5 dosyada 22 satır eklendi, 17 satır silindi.
-- `verification/verify_v042.py` 148 kontrolün hepsinden geçti. Bu bir doküman ve model kontrolüdür, veritabanı testi değildir.
-- RISK_REGISTER tablosundaki bütün satırlarda sütun sayısı eşit, satır sonu boşluğu yok.
-- D-36, D-37, O1–O4, eski tag'ler ve arşivler değişmedi. README.md'ye dokunulmadı.
+| Dosya | Eski + yeni satır | Ne değişiyor |
+|---|---|---|
+| OPEN_QUESTIONS.md | 11 | C10 notuna "2026-12-05 kararları tag'den sonra kaydedildi" cümlesi eklendi. Durum satırına 2026-12-05 kararları eklendi. D-00 satırına koşullu onayın kapsamı, R-22'nin kabulü, R-23'ün açık olduğu, D-00'ın tamamlanmadığı ve Phase 0'ın başlamadığı yazıldı. D-16 ve D-19, Priority 1'den *Answered decisions* tablosuna taşındı. "What blocks D-00" bölümüne bir durum maddesi eklendi; kuralın kendisi değişmedi. |
+| PROJECT_STATUS.md | 16 | Tarih 2026-12-05 oldu. Genel aşama ve uygulama kodu satırları "koşullu onay, D-00 tamamlanmadı" diyor. Repository satırına tag'ler, `main`, monorepo önerisi ve push yasağı eklendi. G0 "Not complete" oldu. İki değişiklik kaydı satırı eklendi. Engel 2 güncellendi; insan denetçi (4) ve remote/push (5) için iki yeni engel maddesi eklendi. Başlıktaki arşiv listesi önceki hâliyle kaldı. |
+| RISK_REGISTER.md | 6 | Başlık notu eklendi. R-22: pilot için kabul edildi, risk kapanmadı. R-23: kabul edilmedi, açık; Phase 0 başlamaz. |
+| EXTERNAL_DEPENDENCIES.md | 4 | Başlık notu eklendi. EXT-DEV-01 "Not applicable" oldu, "Not verified" ibaresi korundu. |
+| DEVELOPMENT_GUIDE.md | 2 | Satır 4'teki `[DECISION D-16]` etiketi yerine "D-16 answered: (a)" ve "§5.3 does not apply" yazıldı. §4, §5.1 ve §5.3'ün metni değişmedi. |
 
-## R-23 hakkında
+## 4. Önceki kararlarımızla tutarlılık kontrolü
 
-R-23 değerlendirmesinden dokümanlara hiçbir şey eklemedim; taslakta R-23 için yalnızca "kabul edilmedi, açık" notu var. Senin çerçevene göre durum şöyle:
-- **Girdiler:** N, W ve V bilinmiyor; hiçbir hesap kesin maliyet değil. 2 000 yalnızca NFR-09'daki üst sınır senaryosu. t = 5 dk ve h = 6 saat ölçülmüş değer değil, örnek varsayım.
-- **Seçenek 1:** oran %10'da kalıyor; personel kapasitesi bilinmeden artırım yok.
-- **Seçenek 2:** insan gözden geçirici ve personel kapasitesi belirlenene kadar uygulanabilir sayılmıyor.
-- **Seçenek 3:** onaylanmadı. Ulaşılamayan müşteri için süresiz bekletme kabul edilemez; ayrı bir sonlandırma kararı gerekiyor.
-- **Seçenek 4:** düşük maliyetli tamamlayıcı bir pilot önlemi; R-23'ü tek başına çözmüyor.
+Kontrolleri depo dosyalarını ve taslak kopyaları okuyarak yaptım; hiçbir dosyaya yazmadım.
 
-R-23 açık, D-00 tamamlanmadı ve Phase 0 başlamadı.
+| No | Kural | Sonuç |
+|---|---|---|
+| 4 | R-23 kabul edilmiş gibi gösterilmiyor | Yeni metinde R-23 geçen 11 yerin hepsi "not accepted", "open" veya "R-23 open" diyor. "R-23 … accepted" kalıbını olumsuzluk olmadan arayan regex arama boş döndü. |
+| 5 | D-00 tamamlanmadı, Phase 0 başlamadı | Yeni metindeki "Phase 0" ifadelerinin hepsi "does not start" ya da "has not started". "Phase 0 starts" veya "D-00 complete/approved" diyen yeni bir ifade yok. |
+| 6 | R-22 kabul edildi ama kapanmadı | R-22 satırı "This does not close or remove the risk … the trigger to revisit still apply" diyor. Başlıkta "(not closed)" var. |
+| 7 | D-16 ve D-19 mutabakata uygun | D-16 = (a), AI Studio kullanılmıyor, yerel ücretsiz araçlar. D-19 = pnpm, pg-boss, Vitest, Playwright, GitHub Actions, Supertest, Testcontainers/Docker Postgres ve fast-check; ücretli plan otomatik etkinleşmiyor. |
+| 8 | D-36, D-37 ve O1–O4 değişmedi | Bu kimlikleri içeren satırlar (yalnızca yeni eklenen durum satırları hariç) üç dosyada da byte düzeyinde aynı. OPEN_QUESTIONS'ta D-36 sayısı 3 → 3. D-28, D-29, D-31 ve diğer açık kararların satırlarına dokunulmadı. |
+| 9 | İnsan denetçi gereksinimi | Kaldırılmadı. Yeni metin "AI review does not replace / is not counted as human review" diyor ve denetçi henüz atanmadığı için açık bir engel maddesi (4) eklendi. |
+| 10 | Ücretli altyapı | Taslakta bir onay iması yok. Yeni metin "No paid plan or infrastructure is enabled automatically; any paid tier needs a separate owner approval (G3)" diyor. "Paid infrastructure: None created" satırı değişmedi. |
 
-## Senden beklenenler
+**Taslağa girmeyen dokümanlar:**
+- **PHASE_00.md:** "NOT STARTED · Blocked by gate G0 (plan approval, D-00)" diyor. Taslakla uyumlu.
+- **README.md, satır 5:** "D-00 pending" ifadesi kalıyor. Kararın gereği dokunmadım. "Kod yazılamaz" anlamı taslakla çelişmiyor, ama ifade farklı.
+- **LOGISTICS_SYSTEM.md (satır 175), ADR-015 ve PHASE_04.md:** R-23'ü "residual risk" olarak tanımlıyor. Hiçbiri kabul edildiğini söylemiyor; çelişki yok.
 
-1. `archive/docs-v0.4.2/` var olduğuna göre Repository satırındaki ifade kalsın mı, çıksın mı? Başlık satırı her durumda kararın gereği olduğu gibi kalıyor.
-2. Değişiklik kaydı satırına eklediğim R-22 ve DEVELOPMENT_GUIDE atıfları kalsın mı?
-3. Beş dosyalık taslağın depoya uygulanması için ayrı onay. Uygulandıktan sonra diff'i yeniden göstereceğim ve commit için ayrıca onay isteyeceğim.
+**Senin kararını bekleyen iki nokta (önceki mesajda sormuştum, cevap gelmediği için taslakta önceki gibi duruyor):**
+1. `archive/docs-v0.4.2/` depoda var: 52 dosya takip ediliyor ve SHA-256 kontrolü sorunsuz geçti. Repository satırında "`archive/docs-v0.1/` … `archive/docs-v0.4.2/`" yazıyor; bu bilgi doğru. Başlık satırındaki arşiv listesi ise kararın gereği değişmedi.
+2. Değişiklik kaydı satırına R-22 ve DEVELOPMENT_GUIDE atıflarını kendim ekledim; senin istediğin bir değişiklik değil.
 
-Diff'in dosya hâli: `/tmp/claude-0/s/073357104978/scratchpad/draft_decisions_v2.diff`
+İkisinden birini istemezsen taslaktan çıkarırım.
+
+## 5. R-23 açık; Phase 0 üzerindeki etkisi
+
+Taslak metindeki zincir şöyle:
+1. "What blocks D-00" kuralı değişmiyor: D-00, kalan risklerin (R-22 ve R-23) kabul edilmesine bağlı. Bu madde taslakta byte düzeyinde aynı.
+2. R-22 kabul edildi. R-23 kabul edilmedi; bu, D-00 satırında, durum maddesinde ve RISK_REGISTER'daki R-23 satırında yazıyor.
+3. Dolayısıyla D-00 tamamlanmadı. Taslakta bunu söyleyen 5 yer var: D-00 satırı, durum maddesi, Overall stage satırı, G0 satırı ve 2 numaralı engel.
+4. G0, "Any code (Phase 0)" için gerekli ve "Not complete" durumunda. PHASE_00 de "Blocked by gate G0" diyor. Yani Phase 0 başlamıyor ve uygulama kodu engelli.
+5. R-23'ü değerlendirdiğim seçeneklerin hiçbiri taslağa onaylanmış önlem olarak girmedi. Seçenek 1, 2 ve 3 onaylanmadı; Seçenek 4 de tek başına R-23'ü çözmüyor.
+
+Diff'i inceleyip ayrıca onay verene kadar hiçbir değişikliği depoya uygulamayacağım.
