@@ -1,0 +1,643 @@
+# Souq Al-Sham → M7madGamer/MyStore aktarım manifesti — SON SÜRÜM, ikinci tur (2026-12-22). HİÇBİR DOSYA AKTARILMADI; nihai aktarım onayı bekleniyor.
+# Kaynak evren: `git ls-files -co --exclude-standard`; .claude/ ve bu manifest dosyası listede yok. Durumlar: AKTARILACAK · HARİÇ · KARARSIZ (onay yok, aktarılmaz).
+# Kararlar: M3_TRANSFER_DECISIONS.md §1 (K1–K5), §8 (D1–D6); M3_NON_DOCS_REVIEW.md; M3_MANIFEST_FINAL_REVIEW.md §7. Hedef .gitignore`a eklenecek `.claude/` satırı kaynak hash`ini etkilemez.
+durum	sha256	bayt	yol	gerekçe
+AKTARILACAK	08e4e4f3269c1969e06a021efcf467bc941849beadacb1dcefbe62873aba2ab1	4435	.dependency-cruiser.cjs	Onaylı aday
+AKTARILACAK	7b97ccacaaa6d74b26a6c1d0d4e0bc7b73857eb4db7f851f287b926b226ed2ed	108	.gitignore	Kök .gitignore: kaynak aynen (D1); hedefe yalnız `.claude/` satırı eklenecek — bu hash kaynak dosyanındır
+AKTARILACAK	b58a4f0a1b7488f1a696dd5f633f47d51992d021622a30e750992fd53a71fd22	203	.prettierignore	Onaylı aday
+AKTARILACAK	8c23a9934f2629d73f5536c30301d7da04190626b2127bf4cde02e06e342e86d	319	apps/admin/index.html	Onaylı aday
+AKTARILACAK	6f771567532bcd46f83ac86b4e72f06c52c7a152c2a1a8317dcbcfb0080dc1cd	657	apps/admin/package.json	Onaylı aday
+AKTARILACAK	b41136501f16ac28690bcf60f29854e7c3b315f0990d2bc890cb1c934e0ae269	2178	apps/admin/src/App.tsx	Onaylı aday
+AKTARILACAK	42070e0b45bb201b2b838a52aaaa6e965f964e0b542d97f1fe517fe59c4b75a8	23	apps/admin/src/index.css	Onaylı aday
+AKTARILACAK	bed1332f58845cdba15f5ad123078cdc770085ed675d4fbb701c21f80bb5ec37	307	apps/admin/src/main.tsx	Onaylı aday
+AKTARILACAK	e990def0c8633569104813b0b798eb3d77df2fb6284b2f07140f3b8135d19711	297	apps/admin/tsconfig.json	Onaylı aday
+AKTARILACAK	21c4bd1b297e679a615a65a33567bec01f6275260f9da79c16278f691d4f8a4d	467	apps/admin/vite.config.ts	Onaylı aday
+AKTARILACAK	1935e198f70c91459c9ac035ea29441bde5cb8a6158e3bc8d2b4b0c9b648252a	172	apps/api/.env.example	Onaylı aday
+AKTARILACAK	fdb4eba03fbd55dcb5e209a939fd04489f3677c9b2a6d74f5f540f4cdabee7b4	466	apps/api/drizzle.config.ts	Onaylı aday
+AKTARILACAK	599131b4875ef99b6f8dc887bd5bd9a5cf5d4d5cb764d964eb2aaeb0ad124d80	892	apps/api/package.json	Onaylı aday
+AKTARILACAK	7b196e378cb1505a5db5102f4305b83077db6e5be0107bcc1307a4ae647c994b	1781	apps/api/src/app.ts	Onaylı aday
+AKTARILACAK	bdd267c50536df6afc7bba5ae62c45850208986634110ff282d12cf2635c42dd	2922	apps/api/src/config/env.ts	Onaylı aday
+AKTARILACAK	c7e85fe80179207788aa2707a2b5c17945dde501ec81e12dc95edde8ad839433	724	apps/api/src/db/client.ts	Onaylı aday
+AKTARILACAK	a507a6782f1442895a3763cd91ee81e5205d3c54699e30c1327651f850515ed3	285	apps/api/src/db/schema.ts	Onaylı aday
+AKTARILACAK	a12e46e57e6fa33bea3aa3d6e35afc98127a69085fe8ab190d25cfbae601c727	673	apps/api/src/lib/logger.ts	Onaylı aday
+AKTARILACAK	824d5627fa17300f7fbc3955b2cf1887bbe7adbcccbde514f4d18086d9e12f6d	1139	apps/api/src/lib/problem.ts	Onaylı aday
+AKTARILACAK	0d450bb8e8b842359671af0dba93a324f53211596d4c49b6484389ad71d14543	1253	apps/api/src/main.ts	Onaylı aday
+AKTARILACAK	82cb54ff19d8fc359998a9405088458fb71d1986330e83e3f42fdfb15067437d	4025	apps/api/src/middleware/cors.ts	Onaylı aday
+AKTARILACAK	a824a41f431a43d658ed064ac67ed9fcb6198fadaeac4c1f9dfae8d47adcc38b	3776	apps/api/src/middleware/errorHandler.ts	Onaylı aday
+AKTARILACAK	8b54f19ced25e10a9dd53f194ee0b350f67a80fa2d2940b5f71743a9c5688e57	681	apps/api/src/middleware/requestId.ts	Onaylı aday
+AKTARILACAK	013582dac5e396b0c716862bbb1e6a06b9e4cd577b06b993bc694ed85c65db2f	979	apps/api/src/middleware/requireJsonBody.ts	Onaylı aday
+AKTARILACAK	f2761b55b5666813398aa629ad268b07469bd0c7658b92a97b5e109cfec4caf6	5380	apps/api/test/app.test.ts	Onaylı aday
+AKTARILACAK	149ff85e2bb865fe50c1247bb739b56a80605085fddf0d4139c84ae4a4b9c00d	8716	apps/api/test/cors.test.ts	Onaylı aday
+AKTARILACAK	4389cb4ea2e496b28db81fc6439821eac6386ee302ad23fa212f97bbe431f2f6	1520	apps/api/test/db.integration.test.ts	Onaylı aday
+AKTARILACAK	dee3077198e642b2e2c20bfda1eccf1a6850574f4f81ca95d2e28ab38a2b60c0	3197	apps/api/test/env.test.ts	Onaylı aday
+AKTARILACAK	7a220e3c8c8abaf6bb74c080655c0cd9d028be04bbb658ef9796a2a691128d9d	845	apps/api/test/helpers.ts	Onaylı aday
+AKTARILACAK	05c5cfdeb9daa9f9b420fe7ca91af1078c10661a5e040b2ba05d435377d65f6c	1925	apps/api/test/redaction.test.ts	Onaylı aday
+AKTARILACAK	39e7e97a47070babbf69844d997a9b792e7cdd529d78ea16c9ecfb310509b44d	6794	apps/api/test/transport-errors.test.ts	Onaylı aday
+AKTARILACAK	519094271476fea8b600db4a473b836b1078f110d6f422c9c1ebf1b3944e0400	151	apps/api/tsconfig.build.json	Onaylı aday
+AKTARILACAK	25e274961fe7f9cc893a7c952316771c5bb6c0fcbd6b1dbb01332169e5a6577a	276	apps/api/tsconfig.json	Onaylı aday
+AKTARILACAK	ef29635ea0d2ad7a34dc3817103abfde6592a014f1fdd1f7aeb8295dc378aca3	157	apps/api/vitest.config.ts	Onaylı aday
+AKTARILACAK	f313888c06596278d95ff8db175eba2680b202447a05ac6fdbf497f946737f42	1616	apps/web/.env.example	Onaylı aday
+AKTARILACAK	3dc129f0dd3c6ab7545e41af3bb51eab11848ccb0fa24c7b665ff556d3cc38d1	933	apps/web/app/app.css	Onaylı aday
+AKTARILACAK	3657411c052952558a0e5ecdd0300dd9f39d30e60490054274a0e830905bf967	1574	apps/web/app/cache-policy.ts	Onaylı aday
+AKTARILACAK	1ae844c52f45a86c26f1b359736efd94c09299d59e3e544cfd7bb24f66643e72	2961	apps/web/app/cart-math.ts	Onaylı aday
+AKTARILACAK	0442fd44496df6f12f612f4aa8e691883e668d7a13779dade47203778a5c70b4	3152	apps/web/app/category-query.ts	Onaylı aday
+AKTARILACAK	4b3d03b966c8ab84118de45cb05939cf6abbe7b34c9eaa433da8a1848ab5d2a5	1178	apps/web/app/claims-policy.ts	Onaylı aday
+AKTARILACAK	286fbe5829e6579636473876517de6a647fb1bee5dba5ba46edbb5816041c78c	2150	apps/web/app/components/BottomNav.tsx	Onaylı aday
+AKTARILACAK	e3f6022be6e4a86bd3457faa8e371d70ee87cc9db3faba0eab11ad0ef7b3161e	3025	apps/web/app/components/CategoryDrawer.tsx	Onaylı aday
+AKTARILACAK	e3e0cb60b4592caabe16009a4fab79e3308f47c019f590766972c6ec6019bf04	1595	apps/web/app/components/CategoryTiles.tsx	Onaylı aday
+AKTARILACAK	c4be74f87714c447585f38706c3b7df91b7fb0f96e17d3391dc72e46fc77ade0	893	apps/web/app/components/CountBadge.tsx	Onaylı aday
+AKTARILACAK	7266457fbe71534c16fc91b8be572ebc30752301a463575478d1d8bc6f80c4c7	1491	apps/web/app/components/FavoriteButton.tsx	Onaylı aday
+AKTARILACAK	aa18f77e76de455f57728d056109932df1ae6fdc55e2ef83afba5ee5fcd769ae	8107	apps/web/app/components/HeroCarousel.tsx	Onaylı aday
+AKTARILACAK	46e134bf578da50614e9a61fca26dda683b56e69ba2a8fb277c7283ad7443fb5	1539	apps/web/app/components/LocaleSwitcher.tsx	Onaylı aday
+AKTARILACAK	34606953c91b31b0970b820371792026fe0ad0a381e391fd73dcc5ca7b303edb	1777	apps/web/app/components/Logo.tsx	Onaylı aday
+AKTARILACAK	545f611198f89a1822278bd17a4bc5abdc13afddb570d5cf11d4ceae30c6283e	914	apps/web/app/components/NotFoundView.tsx	Onaylı aday
+AKTARILACAK	ae728cfcf7140619294c1231d1a05832dcf29a2909fa7170a9cfa45f8223cd54	1029	apps/web/app/components/Price.tsx	Onaylı aday
+AKTARILACAK	b6f56c4218ece070d3e8afe9e2dcbdb42ebb41d4669e440268bb8af17bfd63da	15449	apps/web/app/components/ProductArt.tsx	Onaylı aday
+AKTARILACAK	7c75939fb91dd5ca0588b40b1dab1cc7364e7a58fd66c1784a27e9e555f925f5	4534	apps/web/app/components/ProductCard.tsx	Onaylı aday
+AKTARILACAK	434e76e447747f87d1c5b5b8610e5311c9723372f41381f2dbcb70e93778aa49	1057	apps/web/app/components/ProductShelf.tsx	Onaylı aday
+AKTARILACAK	0d5308de98e7610a2eae3fabe2dc9dd77a69d3648a738b723b8b3041c577acba	1612	apps/web/app/components/PromoTile.tsx	Onaylı aday
+AKTARILACAK	c14acd373833ff226fe56664039e029560a0622e2a58a218d6bb63251fe36b9a	3941	apps/web/app/components/Rail.tsx	Onaylı aday
+AKTARILACAK	b0717c8c4394ec008e3aea5d9b164936b871fe384095bdc925b2849e2c3802b5	1477	apps/web/app/components/Rating.tsx	Onaylı aday
+AKTARILACAK	6b4edf214be087e99cced6d6b39debfbc4867bb0f353c0f95c615bbb67d1d9fd	4415	apps/web/app/components/RecentlyViewedShelf.tsx	Onaylı aday
+AKTARILACAK	a98eb8c45df18f3755d0c3ab54c3ec4df054ba8fcb13f94e0cc79161f072b251	4531	apps/web/app/components/SearchBox.tsx	Onaylı aday
+AKTARILACAK	939a8192b9e4ec903934021901cb23fa3e38776f7ec0ae719bc7d96da2155741	1381	apps/web/app/components/SectionHeader.tsx	Onaylı aday
+AKTARILACAK	d27974ce5c0e01187db936bb20e6d77fbbc66575995eb680d16a677ffb11bf1d	3083	apps/web/app/components/SiteFooter.tsx	Onaylı aday
+AKTARILACAK	ea90fe3e867096e61f1a652f9c8673cc2ba6da724a2a77db5269c39707836d9d	9372	apps/web/app/components/SiteHeader.tsx	Onaylı aday
+AKTARILACAK	5f4f314c16770b75e4a83ee7619151462ab17c495f0475181413b8ec15a5bf9a	810	apps/web/app/components/StarPattern.tsx	Onaylı aday
+AKTARILACAK	159f363d0636da20a1804cb8070c70e532da2aeb0e0b3827244f45d2e54d7bfc	1739	apps/web/app/components/StoreCard.tsx	Onaylı aday
+AKTARILACAK	c1b8d1287ece9b388d6a8cd87a12a39215d40426d6336c9730747ef554de3f13	2339	apps/web/app/components/Toast.tsx	Onaylı aday
+AKTARILACAK	68375377b67e22accc0c842950dad36d837019dec35671562589ce673b42ced1	1412	apps/web/app/components/TopStrip.tsx	Onaylı aday
+AKTARILACAK	c6e53a3ca7636c0eb85f85b68aebcca9a061e603f4ac2d5af9c6a65642089443	2084	apps/web/app/components/TrustStrip.tsx	Onaylı aday
+AKTARILACAK	29d41cb73dfafdae00d3181d0aabc9224f122937ddf2e4355501d325e999e551	12734	apps/web/app/components/cart/CartLineItem.tsx	Onaylı aday
+AKTARILACAK	603582410998be82bbf034eb12cb065d1ae95ab2fd4d8a26535d8fc71b3f817d	5403	apps/web/app/components/cart/CartSummary.tsx	Onaylı aday
+AKTARILACAK	7bc49208744b901f2b612c1c24b3c8892f40e958f5838b8b0e170b69e6e1ee6b	2242	apps/web/app/components/cart/EmptyCart.tsx	Onaylı aday
+AKTARILACAK	6af60ef465d2e3a985996e93522f1de18f139edaae53b62fe95333bbd6d8aa69	1790	apps/web/app/components/pdp/Breadcrumbs.tsx	Onaylı aday
+AKTARILACAK	0d9c48b7abad8deb883e2867bef21fa612691c866f332648571706a35b0d1f9e	778	apps/web/app/components/pdp/CodBanner.tsx	Onaylı aday
+AKTARILACAK	ccff7402e4ac59098826369112abe7748b16ac86f7c198a19f574f04ab8386fd	1691	apps/web/app/components/pdp/GalleryRibbons.tsx	Onaylı aday
+AKTARILACAK	c94cf02bdf5f58ffd9b3d558508937b5030f69a5cf61dc7e22b4f61996fe4ab9	726	apps/web/app/components/pdp/HighlightChips.tsx	Onaylı aday
+AKTARILACAK	21810eab09d457c34992076d0a076d1d36c170da2eac8de84ced4b22e3d13e05	1828	apps/web/app/components/pdp/ProductDetails.tsx	Onaylı aday
+AKTARILACAK	a601ed348411cf83c903bdfcf32d91ddb1a3edc5b5e5026eaae0bc42953b0701	5620	apps/web/app/components/pdp/ProductGallery.tsx	Onaylı aday
+AKTARILACAK	7e10f2d0d55e812bb3a6b0d2a5ff844ebf8d39e3b226e20323ad71e64f9b55c5	1261	apps/web/app/components/pdp/QuantityStepper.tsx	Onaylı aday
+AKTARILACAK	ead9ca3bf15b77f555a69696aee46a459296e9eee9dacc4fe65c21aa50570a40	1474	apps/web/app/components/pdp/RatingSummary.tsx	Onaylı aday
+AKTARILACAK	cfe5d03079369c1571006f597d07683b109428c7b1bf121242bcb87ce0b3a47a	2120	apps/web/app/components/pdp/SellerCard.tsx	Onaylı aday
+AKTARILACAK	e1e96620e22c644c9d8f6c610a38dae76bd40be33b13b3a716ea7f598aeb09c4	1844	apps/web/app/components/pdp/ServiceInfo.tsx	Onaylı aday
+AKTARILACAK	d4420fff85acb8f878954da3d76988bf38c7b533c17ce3417abf705105cd7693	853	apps/web/app/components/pdp/StockBadge.tsx	Onaylı aday
+AKTARILACAK	80132d5582048994703759ab36e766e52b768bc31cf8b48d39973adde3a76458	4577	apps/web/app/components/pdp/VariantPicker.tsx	Onaylı aday
+AKTARILACAK	424496b6064861a0e39d4039cefc5542243909b2e5bf53470b712d873f269149	446	apps/web/app/components/pdp/gallery-images.ts	Onaylı aday
+AKTARILACAK	a063912dd22ba5135f591ce5ad03f328434876b4e9d0d0446ff2ae1b67a62d11	3758	apps/web/app/components/plp/ActiveFilters.tsx	Onaylı aday
+AKTARILACAK	ab3ddb6abc8d3d00c27ae29cd5ec6ec18a70e91851ec3f37a76a7aa3da4cf130	14731	apps/web/app/components/plp/FilterPanel.tsx	Onaylı aday
+AKTARILACAK	afe07bb576d976627b25e20141c5a7554410af5f8d4ebb5c7b8323aef81b2c20	3248	apps/web/app/components/plp/FilterSheet.tsx	Onaylı aday
+AKTARILACAK	2bb1c2f18d6967b13a75105459145e4b193fdb6db859fc5bdd0c03ede0652e89	8473	apps/web/app/components/plp/ListingView.tsx	Onaylı aday
+AKTARILACAK	79f0ae546d8b7ac2c4a751a670fe8b7a81384e387c757b4d9847dec081990ffe	2168	apps/web/app/components/plp/SortSelect.tsx	Onaylı aday
+AKTARILACAK	9044bfc5a9dfa16fc1cfba0b476be52160d3eb236e77bbbe663cd157032c415c	414	apps/web/app/components/shelf.ts	Onaylı aday
+AKTARILACAK	267b6278be3c2040fa2bf4bbed4272f3c8e069394c2fa2c1a883a406d152c924	5088	apps/web/app/components/store/StoreView.tsx	Onaylı aday
+AKTARILACAK	b61531dfe091ee7f73aa53744e0972485916309248169e1de06de8ae946d50fd	1338	apps/web/app/components/themes.ts	Onaylı aday
+AKTARILACAK	90b28ab155d47e63af33fe8bcba2465389588c92da328ff99d8e37f70462adc7	5070	apps/web/app/config.server.ts	Onaylı aday
+AKTARILACAK	22b8e74b65adcceaf5a07ca68500cd5921615389a51f374f373120c295ec5cc8	1974	apps/web/app/csp.server.ts	Onaylı aday
+AKTARILACAK	8d2ef8a2b6ae018c6b8acf233dbf1494082ca4257c20a0741655299a03abc656	14508	apps/web/app/demo/catalog.server.ts	Onaylı aday
+AKTARILACAK	6873e0182407b18715fbe14b85673bf867279fa9d6732825c548004c7fd7e33a	5326	apps/web/app/demo/category-page.server.ts	Onaylı aday
+AKTARILACAK	bdf33ef740ec7cc3c785a6299839f920173ebfc6b64d36f223f0a4637cbb9a55	1143	apps/web/app/demo/collections.server.ts	Onaylı aday
+AKTARILACAK	6930b89f4c36dfbe6ddac93d74b3d85661bd14421c046f5cae69e08f9f191f08	10505	apps/web/app/demo/home-feed.server.ts	Onaylı aday
+AKTARILACAK	3a476d856e1168677308040131911adf220aeda1e4dc4b3e06b3ce9e496c497d	533	apps/web/app/demo/mode.server.ts	Onaylı aday
+AKTARILACAK	ebd79125cfe9bd1baf5f8050711586dd25cc970d9d1a228c419a9df3c1142e97	30110	apps/web/app/demo/product-details.server.ts	Onaylı aday
+AKTARILACAK	adedb399b63a9f730a103d0ad36ab1ae22855ad82d2f36a869005bdcbbddf3b4	9056	apps/web/app/demo/product-page.server.ts	Onaylı aday
+AKTARILACAK	1bc1490d028b12321669c1254de65fa8917ec585f8610d5c4d1f60569c22c6e3	1369	apps/web/app/demo/search.server.ts	Onaylı aday
+AKTARILACAK	e5fd3c0e4aad169f214909e0510d9cf7f0be6fc2fb62d67cca430e952d22593a	2825	apps/web/app/demo/store-page.server.ts	Onaylı aday
+AKTARILACAK	22432a3b5d9a8a40c06c2370a518bce529b845d75c5164bb7ea2dbca464f46ba	7976	apps/web/app/demo/types.ts	Onaylı aday
+AKTARILACAK	f19a88d14b5800ce6969b272c66cfcaf7abba2b419e847c69943d5b5dc77c6be	7188	apps/web/app/device-store.ts	Onaylı aday
+AKTARILACAK	29fd037ee918cb36c2dd8133d6213afd4c7328f0673970e3a3ffab89a08d262a	4449	apps/web/app/entry.server.tsx	Onaylı aday
+AKTARILACAK	5370042bfb853b902a4061313aa97a8f62beb51b0df6b26e86376a2bd6f5104c	5693	apps/web/app/focus-unobscured.ts	Onaylı aday
+AKTARILACAK	1a72cfd88e481b4fc058dea373ad5ba7ae51d78e9c299640fd2a14f90d5dbd49	403	apps/web/app/hooks.ts	Onaylı aday
+AKTARILACAK	7840b587b5e582c4e195b6ecfa68a4b1fb21b26a3651294ccead275361ba45bd	1668	apps/web/app/i18n.ts	Onaylı aday
+AKTARILACAK	7bd953a715cd3fab3dcf05b4d2105caa66c983f462cad1920d6eb2880a476385	1836	apps/web/app/indexing.server.ts	Onaylı aday
+AKTARILACAK	fca6703c317d156e78911e00779e31645769b30bf0e8f0dc639d587485b09f9f	4710	apps/web/app/modal-focus.ts	Onaylı aday
+AKTARILACAK	b244ba4e0703c1136b243696501be16c4bd359994b44010796cd97423cdc30ad	2560	apps/web/app/money.ts	Onaylı aday
+AKTARILACAK	9ccd4d34bf53086c2ce12f8013649933e23ac8d14c5e8770caa654d423ece163	1035	apps/web/app/price-policy.ts	Onaylı aday
+AKTARILACAK	891e2cc67101e53247128f914ad4ceeda654a6271c7a0255a156accbe64ac3a3	4322	apps/web/app/recently-viewed.ts	Onaylı aday
+AKTARILACAK	6185a81937eebd78b3408d5753042375a322e68e7510490e7fbacd2110871345	2581	apps/web/app/root.tsx	Onaylı aday
+AKTARILACAK	11f046b6ffb524755f19386478b86778d3a06721567c2830eea9728fdb3dd25b	2728	apps/web/app/route-availability.ts	Onaylı aday
+AKTARILACAK	0ed8a255548e59f71e4db143f8a2574268f299833d3cbd12fb993e00c221da66	1166	apps/web/app/routes.ts	Onaylı aday
+AKTARILACAK	411b398847367f5dfd2c63459be11f626690542579af9cdc7dab2a41d7a470e7	17028	apps/web/app/routes/cart.tsx	Onaylı aday
+AKTARILACAK	4c87c1814ebc40683f69ff960c786351cf8497cae544a59eaa2d3da80b15ddcf	2952	apps/web/app/routes/category.tsx	Onaylı aday
+AKTARILACAK	96c23d47c2dfb161bfbaa67fd4e78bae79c0c5049544a1499ce548062cf141c1	3080	apps/web/app/routes/collection.tsx	Onaylı aday
+AKTARILACAK	64da26c562a97dd838c53142bbf12fb0611f056df0c170a51c7a451f4f1c9e01	1175	apps/web/app/routes/demo-cart-lines.ts	Onaylı aday
+AKTARILACAK	9eb97721ad488633b11cd844d17a4866461a68d67ac36b0f2dd1f965f0f5eef8	4018	apps/web/app/routes/help-cash-on-delivery.tsx	Onaylı aday
+AKTARILACAK	818ffaeabbe9782dbbd2f11d9533408cfd34c36b54eacd2f63044dbeb1c5142b	8481	apps/web/app/routes/home.tsx	Onaylı aday
+AKTARILACAK	68f58675b20d4a969a9508c9b8ddd7ec59dd5551f090c52d55535106d323282a	4070	apps/web/app/routes/locale-layout.tsx	Onaylı aday
+AKTARILACAK	63dac7a12a293408b92c6e690a0b0b01aee3dabe6015cf97bb9ee00325b27845	466	apps/web/app/routes/locale-not-found.tsx	Onaylı aday
+AKTARILACAK	1a5d04a9eb7b026a00356bb79cb717932cf64c7536ed04ca174122613dc6af1d	806	apps/web/app/routes/locale-redirect.tsx	Onaylı aday
+AKTARILACAK	7b31c808df729d0aa18b68a8a027699c68f69091c21f032361de9042907c238c	240	apps/web/app/routes/not-found.tsx	Onaylı aday
+AKTARILACAK	cb2fa46cba2a0bf2ec0ae44bf3df8f93e1e93a951baf10c3909dc8197a63a9bf	17059	apps/web/app/routes/product.tsx	Onaylı aday
+AKTARILACAK	8af208c774e8c61ff32ebcdd2a34e4b4d50509b7dc07816dcfd55d4a034c7509	5056	apps/web/app/routes/search.tsx	Onaylı aday
+AKTARILACAK	77fa973b70aceb870f17f348831c66e552a3191b27a0224afea68f4b9ca9bf27	3276	apps/web/app/routes/store.tsx	Onaylı aday
+AKTARILACAK	b3a12f019a3a0f0c7a0208f33768e4a343cd17714c39c16547f8261d26985b4d	4102	apps/web/app/search-query.ts	Onaylı aday
+AKTARILACAK	c9043c98187396b4697f1a4767a479f9fc4e3141cabfd41aa81e2cf0cf376401	2323	apps/web/app/seo.ts	Onaylı aday
+AKTARILACAK	ab0b31960a0fbdedfacddfb1b7e0fcb6ea3fd6feaeef0aaab6fa8c6f2fa94554	11901	apps/web/e2e/filter-focus.spec.ts	Onaylı aday
+AKTARILACAK	9ec2873726bb2ec76cd4564f303cce5f51c42f35760efca606b3d6031fee7484	2316	apps/web/e2e/hydration.spec.ts	Onaylı aday
+AKTARILACAK	c236270f0e036bdd92dda7c2b90d8c034761be3ff5b00c5541a72b00edeccdab	21421	apps/web/e2e/price-filter.spec.ts	Onaylı aday
+AKTARILACAK	bacf05f8e44f29491c3b1c76bb0074287b2577b7fa775b8ff78d935cf15d4fa3	12236	apps/web/e2e/target-size.spec.ts	Onaylı aday
+AKTARILACAK	17641392edf590b89c3a4302e28b8cdd2c535bc2ed9b1363b8b4a9743dbfc4af	1108	apps/web/package.json	Onaylı aday
+HARİÇ	2bebbbd9c13d02ef63bed2697e5b0b3e05048d8d62a5635204f4d5c2391a66a1	501042	apps/web/pdp/i-d-added.png	D2: eski ekran görüntüsü
+HARİÇ	48ee0c4fced5064d6f0d8addc57c2540f303923585e2b5afd28442c803b01859	99172	apps/web/pdp/i-m-toast.png	D2: eski ekran görüntüsü
+AKTARILACAK	eb6901e821251bb1428905fb2a64d166febb7c4c656d4ecf7b6e8784d529cbc8	1423	apps/web/playwright.config.ts	Onaylı aday
+AKTARILACAK	16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95	23	apps/web/public/robots.txt	Onaylı aday
+AKTARILACAK	53a7fbb21a0e38604b29d0a5d4efdafa04886e3858ce12982c4d7242cd620053	285	apps/web/react-router.config.ts	Onaylı aday
+AKTARILACAK	fa1b3bb00254cdda8ef6ffe59bd9a92fafb39505dea9dca1abb9460521f9c367	4459	apps/web/test/a11y-focus.test.ts	Onaylı aday
+AKTARILACAK	bc52b544cc9ed548dd10fac835cea091dc6845c17cec5823a680cf10aae21937	7171	apps/web/test/cart-line-xss.test.tsx	Onaylı aday
+AKTARILACAK	e517c76ffa955927df7c906a48456b9707317c0104acefee273365cc24ca87be	3446	apps/web/test/cart-math.test.ts	Onaylı aday
+AKTARILACAK	b8545b2ad840efe2e7094fb6a15c56972fa3ce71071d3bc3acb4255cfe885168	5438	apps/web/test/category-page.test.ts	Onaylı aday
+AKTARILACAK	eda4aaedcb5bfed1487682834b8729d9995a01a0d47064a4a6c6a165da380c67	8234	apps/web/test/cod-guide-ssr.test.ts	Onaylı aday
+AKTARILACAK	87bc209058dc17970ca4a6c0573d22563327740b45234e3e12024326e30c4145	6082	apps/web/test/csp-nonce.test.ts	Onaylı aday
+AKTARILACAK	33896c8aff8dbe16a4e4052be95953425a3d690d7cf4f1d1dc2b260ba343bc9b	4651	apps/web/test/device-store.test.ts	Onaylı aday
+AKTARILACAK	8dda6d349e7a027b8a11403cab47d0670f2beeb50d481c43a954d648db115e68	2932	apps/web/test/gallery.test.tsx	Onaylı aday
+AKTARILACAK	994075221a67e292e64790189b61c865345427e51449c5502f01e7c0721593a6	2056	apps/web/test/hero-carousel-live.test.ts	Onaylı aday
+AKTARILACAK	19f29f392f0c3a27616bd1e2032cd6c064234ceda39e81c81193dca582b1a6c5	4398	apps/web/test/i18n.test.ts	Onaylı aday
+AKTARILACAK	aadd0cb2929247352e2713a74d5cad7a8bcf25568557d7c724efbad1662e9eb3	16898	apps/web/test/indexing.test.ts	Onaylı aday
+AKTARILACAK	68db91e0c73d7b1293034f9969779fb43abe55aeac9521918b234f36e08b91c4	2069	apps/web/test/json-ld.test.ts	Onaylı aday
+AKTARILACAK	7d8d9ceef2e34eb2599ca34f5023ffe4c84743b4a14255db0fcab9b83e50f0fd	17974	apps/web/test/price-filter.test.ts	Onaylı aday
+AKTARILACAK	9f7fff18c6f279539bbbd8278de64c1176ad1696fbd89653975ba029f40f0771	3087	apps/web/test/product-page.test.ts	Onaylı aday
+AKTARILACAK	e8820fcf94f17ba0ab5f94346baa04038990ecc0454d7d000445595b8c49e67b	2426	apps/web/test/recently-viewed-ssr.test.ts	Onaylı aday
+AKTARILACAK	a390fb68d7ca6c775879e0e3d9f7ff5a4b5107f3e7ceb145cbb4e9c1a324699a	5266	apps/web/test/recently-viewed.test.ts	Onaylı aday
+AKTARILACAK	c8b17456e07be43e13d9a870c9091d49ea097db6abefb70a9612451ed07011e8	1540	apps/web/test/route-availability.test.ts	Onaylı aday
+AKTARILACAK	19678baf69a199fef7c4564fc03fd116a168471aac94ab6f4837c3e9ef655d07	6748	apps/web/test/route-matrix.test.ts	Onaylı aday
+AKTARILACAK	a297b2fbbff07df5642b934e8bad70bb484e4541ab57f01458881cdc99b797e5	5039	apps/web/test/rtl-lint-guard.test.ts	Onaylı aday
+AKTARILACAK	b9cca7969029a33e8608583f3699f1dc3d5be1c67bd911016e0326c0c8cf0259	10567	apps/web/test/search-query.test.ts	Onaylı aday
+AKTARILACAK	357cfcb57e3266bb47864b6d0c0ac1e17e9ea2f6832d45a207fadfb300acef23	10319	apps/web/test/search-ssr.test.ts	Onaylı aday
+AKTARILACAK	6e9c7ae26420ae9120e2bf91d76660351445d42c8216429a19289fce120a0db3	6716	apps/web/test/ssr-xss-meta-hydration.test.ts	Onaylı aday
+AKTARILACAK	bcca453eee12e60d046a9c0e4defb6ce061bf88d2891ae6a19ef86e48766149d	9832	apps/web/test/ssr-xss-surfaces.test.tsx	Onaylı aday
+AKTARILACAK	9b0c084f2ceff58e68f0a71ebe55ef9bcaaa227faec7f29f224b350c2b699de0	9423	apps/web/test/ssr-xss.test.tsx	Onaylı aday
+AKTARILACAK	d77b0260526642310a8c05e868fd264843d6d63f371143ca96661522d3da59ce	50788	apps/web/test/ssr.test.ts	Onaylı aday
+AKTARILACAK	60fd749eeb046c52d052be0bc6e9bf90ccacc892e985e33f03e72f5e462629d4	393	apps/web/tsconfig.json	Onaylı aday
+AKTARILACAK	35759d839b51a6cb16dc714126da1b01d9d3ceae0cef5e4169f4109e850382fa	258	apps/web/vite.config.ts	Onaylı aday
+AKTARILACAK	7b15f117ed3002cff3b07c53acf508739978a76b0df90e84ee70efa17d4a3940	244	apps/web/vitest.config.ts	Onaylı aday
+HARİÇ	01326a7a9c38a2fde818bb8b165a81dafac6eceeca95843084f086a23df55627	4144	archive/docs-v0.1/ADMIN_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	f88a347d4855746c391bddc6ae3d4f9601548fe932e0d1ea1cf849a6540e9ec8	12747	archive/docs-v0.1/API_CONTRACTS.md	K3: archive/ aktarılmaz
+HARİÇ	0a605bf054868f2cd95fa93628e28f3146477d8edf44a3db24baffb09226bc44	14389	archive/docs-v0.1/ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	3312a69148a0b4a3fc8aaeea31d8c18900a6378d3c7907953a6824019835ac7d	328	archive/docs-v0.1/ARCHIVE_NOTE.md	K3: archive/ aktarılmaz
+HARİÇ	757f38364f5b086d0d80c56887d745d0be965627f24780a8078bd56fe9f0c87b	8072	archive/docs-v0.1/AUTH_AND_ACCESS_CONTROL.md	K3: archive/ aktarılmaz
+HARİÇ	f4fcbd800f0d6c4faf1cbe427c40b5f77443d49e2f23a21392434053ca440780	5917	archive/docs-v0.1/CATALOG_AND_INVENTORY.md	K3: archive/ aktarılmaz
+HARİÇ	799b1e46001b99b154f58469208d33a41ae5d9cb1a1376e038a88070ac270e72	8431	archive/docs-v0.1/COD_LIFECYCLE.md	K3: archive/ aktarılmaz
+HARİÇ	968be46f1450c506cfd36ab4ba1c9222b1f1a4a6effbed9eb6d5e9a6d35f91c8	7781	archive/docs-v0.1/CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	39f0c84333524dc1f5c672e5799c0cb4c75ffa873005c928512fdbb2fc453add	56611	archive/docs-v0.1/DATABASE_DESIGN.md	K3: archive/ aktarılmaz
+HARİÇ	f0000519d909c4c53808d1bf31d95fbb4c44bdfe590dbbc28758074ca7830616	7090	archive/docs-v0.1/DEPLOYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	0e61a58c904c2150699d309eb27fd93ec17314203b650757003fc2f47f539880	3868	archive/docs-v0.1/DESIGN_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	1574b61f9081030a9b7917440af6aa0fcc5ed3055ee171c4641980fb114f0ee2	6028	archive/docs-v0.1/DEVELOPMENT_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	0183a542adb172971290df9fa74b377cb7fe97ed39e360ba39f0a4186aa23b57	6358	archive/docs-v0.1/EXTERNAL_DEPENDENCIES.md	K3: archive/ aktarılmaz
+HARİÇ	faa39a046d26a503e3db13be317358cf5cfbd127dd74a11d29ea30664b7c8972	17267	archive/docs-v0.1/FINANCIAL_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	b2322cd18362b60f70bb5ff4fdad45d4cc253923ba7e419570da597cf57c345c	5049	archive/docs-v0.1/I18N_RTL_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	2190b3c853b952d1f6899c1062dd18346548aa74155576f5b6888f604c2c6c75	6393	archive/docs-v0.1/LOGISTICS_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	0182f7a14a8f05257659e446b03a0cdeaa6881f69b778e5f1556643aebaaa622	5967	archive/docs-v0.1/MASTER_PLAN.md	K3: archive/ aktarılmaz
+HARİÇ	acab17eed254915c4c000cace13df055d02b70d368094b73010d8ce03c62fc7d	5405	archive/docs-v0.1/OPEN_QUESTIONS.md	K3: archive/ aktarılmaz
+HARİÇ	ea15926993be8429d979d15d8e8a4b3765f1f2f60890a6fb66bf518f0d41fbb6	7168	archive/docs-v0.1/ORDER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	7d7c77a9bf3a697da7ebab58dfe73a99712774756d67184ffe9721b16cf0324b	5050	archive/docs-v0.1/PAYMENT_INTEGRATION.md	K3: archive/ aktarılmaz
+HARİÇ	59c7e0170c656f0d1f642e5de5b8238d7cf71c354b2f9f39692e2f482f89c31c	14947	archive/docs-v0.1/PRODUCT_REQUIREMENTS.md	K3: archive/ aktarılmaz
+HARİÇ	0194120d13c7899bc6cc2eeac3600b7338e40f228aa7101d5c64a800441400c1	3298	archive/docs-v0.1/PROJECT_STATUS.md	K3: archive/ aktarılmaz
+HARİÇ	0b9e73265d414b3fc824a7b3503d93bc8b3f9fab18d44f4c1f247d3674dc4025	4728	archive/docs-v0.1/README.md	K3: archive/ aktarılmaz
+HARİÇ	72cfcb7660f3b88999f1bfb40b2a1715bc483e8a6fb10ca0eacf37583c5e6a3b	3288	archive/docs-v0.1/RISK_REGISTER.md	K3: archive/ aktarılmaz
+HARİÇ	4cbd5c3b766211c60a082a3d1e3be89c8abea4ec78d4b08e2750d6970980fc1e	7510	archive/docs-v0.1/SECURITY.md	K3: archive/ aktarılmaz
+HARİÇ	a3c2e0de45e582ed1d2dc47af16c6288a2f048419e61721ebf4ba5a9e1e1181a	4248	archive/docs-v0.1/SELLER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	ee4e50f7dd99b76002e39392c0dc002ed02847aa4d1252ad91bc8b5b83bcdb12	4259	archive/docs-v0.1/SHA256SUMS	K3: archive/ aktarılmaz
+HARİÇ	748e0256b12d0d4eeeab6eddff5e93027f7e7e6e408f5128c556bc7102dcf0bc	5129	archive/docs-v0.1/STOREFRONT.md	K3: archive/ aktarılmaz
+HARİÇ	d5800a2a4d858cb411769abe43022755d1d33ca0fdd25c4e9159a7a528397032	5671	archive/docs-v0.1/TESTING_STRATEGY.md	K3: archive/ aktarılmaz
+HARİÇ	40ae4cef4c3d92d339bab980f56a89480c1b87534927ad5f3315a4f8f776733b	1476	archive/docs-v0.1/decisions/ADR_001_MODULAR_MONOLITH.md	K3: archive/ aktarılmaz
+HARİÇ	eaf93b5790f36e5f563c8450a72287e4511b3d1f487586a820023187bee51172	1346	archive/docs-v0.1/decisions/ADR_002_BACKEND.md	K3: archive/ aktarılmaz
+HARİÇ	0926d64135e79c576355725c7ce3d264b37dd50374f8f47e9ff444917ad0af3a	1635	archive/docs-v0.1/decisions/ADR_003_DATABASE.md	K3: archive/ aktarılmaz
+HARİÇ	cb1b9c66742aed818dfbd590ea5fda8372ab278c622670a537651218bbccf2a5	1685	archive/docs-v0.1/decisions/ADR_004_AUTHENTICATION.md	K3: archive/ aktarılmaz
+HARİÇ	f030c11003ef3733ba56640d734ba84aeb0db9a7f7b844c92d7ca55215bebb22	1463	archive/docs-v0.1/decisions/ADR_005_MONEY_AND_CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	9d79d78d47cb989bf4a16dc25b100de25d0b30d28a29f81979592936d88d9e65	1577	archive/docs-v0.1/decisions/ADR_006_LEDGER.md	K3: archive/ aktarılmaz
+HARİÇ	f1199e76fd36360f511b4eb17a0b2198ee465103df0837c243fa870ada3e2214	1541	archive/docs-v0.1/decisions/ADR_007_ORDER_ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	cc01586c6e86452d103ec5e174a42954d3a477f415e3240dd7ea2e63474b898f	851	archive/docs-v0.1/decisions/ADR_008_PAYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	d09cd46d24220cbda88ac7d3ee43f1bddfcd187380b4b60fe93e51384b47bc55	1379	archive/docs-v0.1/decisions/ADR_009_STOREFRONT_RENDERING.md	K3: archive/ aktarılmaz
+HARİÇ	e5c0ec40655c5eadb98266ae323ed145a5e1fd5fe62e9e5afaade3acd97c4e52	1065	archive/docs-v0.1/decisions/ADR_010_BACKGROUND_JOBS.md	K3: archive/ aktarılmaz
+HARİÇ	60ab10f1b8f6a555fedc68f27d09ae00acb9875feaadfa4cfb74e32e115b1b97	724	archive/docs-v0.1/decisions/ADR_011_SEARCH.md	K3: archive/ aktarılmaz
+HARİÇ	dc5d49765eda18505fda78022a08767900be48f222d5bb5c64a6f52cc22d6cd2	918	archive/docs-v0.1/decisions/ADR_012_FILE_STORAGE.md	K3: archive/ aktarılmaz
+HARİÇ	0ce2460622bbcf92ce489810865c2814b372efa138e45ea70ea36a83e337f790	7013	archive/docs-v0.1/phases/PHASE_00.md	K3: archive/ aktarılmaz
+HARİÇ	5dc47951fccc3750cbe06d9f27817c0650088494d2476ef8b17ff610d93f537a	5717	archive/docs-v0.1/phases/PHASE_01.md	K3: archive/ aktarılmaz
+HARİÇ	e1980fb447828938194a95c74bff5df969b76711e608bfcea75da88b102dd053	5500	archive/docs-v0.1/phases/PHASE_02.md	K3: archive/ aktarılmaz
+HARİÇ	7c830bcd7a542ef046749cd5ea9e6fbb86161e8975ccb53c0363e75ceb51e04e	6522	archive/docs-v0.1/phases/PHASE_03.md	K3: archive/ aktarılmaz
+HARİÇ	d9b2d6d14745dfad3a62f1f7e60b7bab814cbb541bf44bab15e291450e0b605e	6305	archive/docs-v0.1/phases/PHASE_04.md	K3: archive/ aktarılmaz
+HARİÇ	6063895002088963816f2c236048861ced8ef83072221d8b33474107899c5d36	5746	archive/docs-v0.1/phases/PHASE_05.md	K3: archive/ aktarılmaz
+HARİÇ	24dcf78a0355ea2d239155cb89ae543b9e8f4803307e5dc30b55a6f783a34189	5189	archive/docs-v0.1/phases/PHASE_06.md	K3: archive/ aktarılmaz
+HARİÇ	c4a7759a51dcf57c6eab814669e9311c46be1288ca17570a374cb50ffe828b58	2696	archive/docs-v0.1/phases/PHASE_07.md	K3: archive/ aktarılmaz
+HARİÇ	7ab58f15f4d04cc9a486cf4c0df9a0113a5c3d0c5eae62a36c0822a396d4d713	7387	archive/docs-v0.2/ADMIN_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	6350ae14849a5ae3b907c93f5163941d5162fbffa9813a6a828763f768c4957e	16238	archive/docs-v0.2/API_CONTRACTS.md	K3: archive/ aktarılmaz
+HARİÇ	b83e48e7a84e2ff276351f266b73cbd768464b1315afc36f068d3bf16f7beaa6	16413	archive/docs-v0.2/ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	42a30b9f87a3cdc2ef45275a44b994437c8edeb2fbf37a765ca47b397251e104	389	archive/docs-v0.2/ARCHIVE_NOTE.md	K3: archive/ aktarılmaz
+HARİÇ	3345687090921c6d17a87ff49eef4a618744bf33bfe60f740d828023d73b5036	13489	archive/docs-v0.2/AUTH_AND_ACCESS_CONTROL.md	K3: archive/ aktarılmaz
+HARİÇ	f4fcbd800f0d6c4faf1cbe427c40b5f77443d49e2f23a21392434053ca440780	5917	archive/docs-v0.2/CATALOG_AND_INVENTORY.md	K3: archive/ aktarılmaz
+HARİÇ	b87590b615c4ec1338aba6d56219316f345e5a042f7dc23fe1ef54ba2e29f644	17229	archive/docs-v0.2/COD_LIFECYCLE.md	K3: archive/ aktarılmaz
+HARİÇ	d9badbc813f3cc2dc57b36ce39e751db091376dc71042d9e5a87293c544d8af0	13046	archive/docs-v0.2/CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	dbd4667f34b2645828a5ae330371911226f1887508dff0e58cef91c9088ea8c3	90523	archive/docs-v0.2/DATABASE_DESIGN.md	K3: archive/ aktarılmaz
+HARİÇ	5d38279b5500c40341c1d8d2ab5bc509c9f9957c284748fa8c1bec116261915b	9079	archive/docs-v0.2/DEPLOYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	0e61a58c904c2150699d309eb27fd93ec17314203b650757003fc2f47f539880	3868	archive/docs-v0.2/DESIGN_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	1574b61f9081030a9b7917440af6aa0fcc5ed3055ee171c4641980fb114f0ee2	6028	archive/docs-v0.2/DEVELOPMENT_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	c0380abf6867530fa661ce26b26eecaca38c2745ae5221641653bfd07e6bdb3b	7420	archive/docs-v0.2/EXTERNAL_DEPENDENCIES.md	K3: archive/ aktarılmaz
+HARİÇ	06b7ca9a059a1f6abd42f870955b8e049494b22911508f91279ad7aadaa7daf6	29128	archive/docs-v0.2/FINANCIAL_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	48d5a98e52a3964cd099c49f7aa6c25ef19c407d9aba808082ec0f80f9308895	6745	archive/docs-v0.2/I18N_RTL_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	70deadcefcdfcfa895ca71ee05e566a2395c9d21ace3628e97ba651e09cc990a	14370	archive/docs-v0.2/LOGISTICS_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	1ee37a01187af3f140f521e6e38d3752f1eef78f46c2b3092bab2fb8d785d843	6968	archive/docs-v0.2/MASTER_PLAN.md	K3: archive/ aktarılmaz
+HARİÇ	a003b1902d8cc3a11b481938df1160ffa747ea949faf15deac12de1448c175c3	9091	archive/docs-v0.2/OPEN_QUESTIONS.md	K3: archive/ aktarılmaz
+HARİÇ	863094c710aacfd76381ee884d7716d75f122a7ed4b603ed0d9d9acf10fefb2d	7482	archive/docs-v0.2/ORDER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	7d7c77a9bf3a697da7ebab58dfe73a99712774756d67184ffe9721b16cf0324b	5050	archive/docs-v0.2/PAYMENT_INTEGRATION.md	K3: archive/ aktarılmaz
+HARİÇ	7c3a8900c6fb9e660379516ece47434f5b7b0fbdf280eac1a463b0d4393ad79c	21314	archive/docs-v0.2/PRODUCT_REQUIREMENTS.md	K3: archive/ aktarılmaz
+HARİÇ	2ae2ea7f415146a7b5940c8db0733f822e6bde6dee5685b9ac83b3f96ba1c5a9	6506	archive/docs-v0.2/PROJECT_STATUS.md	K3: archive/ aktarılmaz
+HARİÇ	fecc83c9ef2a1c36977ce27875179ae74e60a55c67e61af0f78c1f624837b0df	5293	archive/docs-v0.2/README.md	K3: archive/ aktarılmaz
+HARİÇ	baf2922d2e2138552db092b71c875bc0b17f011b9cc3541f0f17da9078349f5f	6223	archive/docs-v0.2/RISK_REGISTER.md	K3: archive/ aktarılmaz
+HARİÇ	4eda4ad0aa5def01cfaca8c3bec40e99ca5e6f5f39a2bcdc92ebeb6d24cdbe69	11773	archive/docs-v0.2/SECURITY.md	K3: archive/ aktarılmaz
+HARİÇ	a3c2e0de45e582ed1d2dc47af16c6288a2f048419e61721ebf4ba5a9e1e1181a	4248	archive/docs-v0.2/SELLER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	9752c3a9e49b2a8968111c66bd9d7ed3e69495bcb914f4051378f179109f0c64	4594	archive/docs-v0.2/SHA256SUMS	K3: archive/ aktarılmaz
+HARİÇ	8160ad6f9a2a0a634e07ac00ec7cb9c4a32a04bc3a1c0941e9c67567635f4ad3	11614	archive/docs-v0.2/STOREFRONT.md	K3: archive/ aktarılmaz
+HARİÇ	85b27b94e6c9f7a8c69b2b4640de01d79bd41c91993c784952708f930127de0c	11867	archive/docs-v0.2/TESTING_STRATEGY.md	K3: archive/ aktarılmaz
+HARİÇ	40ae4cef4c3d92d339bab980f56a89480c1b87534927ad5f3315a4f8f776733b	1476	archive/docs-v0.2/decisions/ADR_001_MODULAR_MONOLITH.md	K3: archive/ aktarılmaz
+HARİÇ	eaf93b5790f36e5f563c8450a72287e4511b3d1f487586a820023187bee51172	1346	archive/docs-v0.2/decisions/ADR_002_BACKEND.md	K3: archive/ aktarılmaz
+HARİÇ	0926d64135e79c576355725c7ce3d264b37dd50374f8f47e9ff444917ad0af3a	1635	archive/docs-v0.2/decisions/ADR_003_DATABASE.md	K3: archive/ aktarılmaz
+HARİÇ	cb1b9c66742aed818dfbd590ea5fda8372ab278c622670a537651218bbccf2a5	1685	archive/docs-v0.2/decisions/ADR_004_AUTHENTICATION.md	K3: archive/ aktarılmaz
+HARİÇ	39a39bc7ff95e9cce69c617cbfac5c9d9156c0b5d1fd2e441f6f64228f68aa5b	2958	archive/docs-v0.2/decisions/ADR_005_MONEY_AND_CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	b2eaf260447c82b2062e4b7026c90983944e2cd9893fa4f3f4086c3086327164	2994	archive/docs-v0.2/decisions/ADR_006_LEDGER.md	K3: archive/ aktarılmaz
+HARİÇ	f1199e76fd36360f511b4eb17a0b2198ee465103df0837c243fa870ada3e2214	1541	archive/docs-v0.2/decisions/ADR_007_ORDER_ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	cc01586c6e86452d103ec5e174a42954d3a477f415e3240dd7ea2e63474b898f	851	archive/docs-v0.2/decisions/ADR_008_PAYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	a8a7103eaf1eaf8bd0bbdc2747aa9168397e823b086ceb2eedfc3604e75ba32c	3368	archive/docs-v0.2/decisions/ADR_009_STOREFRONT_RENDERING.md	K3: archive/ aktarılmaz
+HARİÇ	e5c0ec40655c5eadb98266ae323ed145a5e1fd5fe62e9e5afaade3acd97c4e52	1065	archive/docs-v0.2/decisions/ADR_010_BACKGROUND_JOBS.md	K3: archive/ aktarılmaz
+HARİÇ	60ab10f1b8f6a555fedc68f27d09ae00acb9875feaadfa4cfb74e32e115b1b97	724	archive/docs-v0.2/decisions/ADR_011_SEARCH.md	K3: archive/ aktarılmaz
+HARİÇ	dc5d49765eda18505fda78022a08767900be48f222d5bb5c64a6f52cc22d6cd2	918	archive/docs-v0.2/decisions/ADR_012_FILE_STORAGE.md	K3: archive/ aktarılmaz
+HARİÇ	f84a741c1a9f27b32b14f995e08c27962ce46d3e2ae11b2f5659bda5b9c8f5c7	2945	archive/docs-v0.2/decisions/ADR_013_APPROVAL_INTEGRITY.md	K3: archive/ aktarılmaz
+HARİÇ	69aad4907fd403a539e7091b8ca36fcf0f6864d4edb3cb0a038b53e8fd6cf40a	2771	archive/docs-v0.2/decisions/ADR_014_SETTLEMENT_AND_TREASURY.md	K3: archive/ aktarılmaz
+HARİÇ	fccf6c97588759d67887c673af2b281a58aa158d7d4d1278efcbee11cd3486f4	2787	archive/docs-v0.2/decisions/ADR_015_PILOT_COURIER_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	815c29098acc040f01c171ca4b0297e1bada95daaf4566a18c14e8034e62b97d	8281	archive/docs-v0.2/phases/PHASE_00.md	K3: archive/ aktarılmaz
+HARİÇ	a4e4db4d4628f35e19f0dc052b6543df5910b00ed41f973697af4a24203b4f8c	6808	archive/docs-v0.2/phases/PHASE_01.md	K3: archive/ aktarılmaz
+HARİÇ	6b2014a6be8a11798e0cb426a142748156c1eac0fa5ab6cd02179061ca81ddb6	7407	archive/docs-v0.2/phases/PHASE_02.md	K3: archive/ aktarılmaz
+HARİÇ	e1f39c23465f33946554e79effdd3f6f99da7930a3d82daee1e3d3bb09f60963	6934	archive/docs-v0.2/phases/PHASE_03.md	K3: archive/ aktarılmaz
+HARİÇ	3b39fdd785572b7f2b7619927a23327ab1e2b3f2f73d8aad7a8f2f2b6d4165cc	12051	archive/docs-v0.2/phases/PHASE_04.md	K3: archive/ aktarılmaz
+HARİÇ	8bbe78162cb3ea850a02b26f50668c1c4ce23070f1ab9053025a42d0f71e6ce0	9695	archive/docs-v0.2/phases/PHASE_05.md	K3: archive/ aktarılmaz
+HARİÇ	dbb0c550263e3ae2bc79f182532721a2073f01da7358c06118eebb552e2af400	7072	archive/docs-v0.2/phases/PHASE_06.md	K3: archive/ aktarılmaz
+HARİÇ	c4a7759a51dcf57c6eab814669e9311c46be1288ca17570a374cb50ffe828b58	2696	archive/docs-v0.2/phases/PHASE_07.md	K3: archive/ aktarılmaz
+HARİÇ	0671b3b672740ccad9471d90908564562b5533002f5d2a031440999382a9b6d6	9587	archive/docs-v0.3/ADMIN_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	0c856a099994ebaf0806a399c98551292fc54f97eb27fd9a7b4dc5cfc3b3901a	18919	archive/docs-v0.3/API_CONTRACTS.md	K3: archive/ aktarılmaz
+HARİÇ	b83e48e7a84e2ff276351f266b73cbd768464b1315afc36f068d3bf16f7beaa6	16413	archive/docs-v0.3/ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	c364e48504eed57c940f1bcc51a370d6e53655af3b85f5af59523eaa875c85ff	389	archive/docs-v0.3/ARCHIVE_NOTE.md	K3: archive/ aktarılmaz
+HARİÇ	111571ed9eeead4afa28927d4a14999d4035eb98751702d4899b7df992749ca9	14933	archive/docs-v0.3/AUTH_AND_ACCESS_CONTROL.md	K3: archive/ aktarılmaz
+HARİÇ	f4fcbd800f0d6c4faf1cbe427c40b5f77443d49e2f23a21392434053ca440780	5917	archive/docs-v0.3/CATALOG_AND_INVENTORY.md	K3: archive/ aktarılmaz
+HARİÇ	8aa864961cfd9d9573b490811863b26f9a5b86c815340ca07d3cac11008ad4e9	22310	archive/docs-v0.3/COD_LIFECYCLE.md	K3: archive/ aktarılmaz
+HARİÇ	82842ca171940a1cbac963cceded3c505686a1d9b0052971a8dc73ec55e16570	19224	archive/docs-v0.3/CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	86f72dd456cd8efc9dce31eb4a68abff292608f8cd81fe53c9a2e31352336aae	135823	archive/docs-v0.3/DATABASE_DESIGN.md	K3: archive/ aktarılmaz
+HARİÇ	b4824df626760d341f137555766fcefaf7a9f2fcef56035f8186664f6323211f	9419	archive/docs-v0.3/DEPLOYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	0e61a58c904c2150699d309eb27fd93ec17314203b650757003fc2f47f539880	3868	archive/docs-v0.3/DESIGN_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	1574b61f9081030a9b7917440af6aa0fcc5ed3055ee171c4641980fb114f0ee2	6028	archive/docs-v0.3/DEVELOPMENT_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	9f2861f544465d05a1d61afa8c76fd09de472aca51e4559e87f5ca9aa623667a	8328	archive/docs-v0.3/EXTERNAL_DEPENDENCIES.md	K3: archive/ aktarılmaz
+HARİÇ	61b6566dde068e44cc27525f59813a796961194e378eca07fab77ecec49c1f44	31511	archive/docs-v0.3/FINANCIAL_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	0dec9232642a4c9d154ee82d15a7bf92f57a8dec39d35ac524ae77509ac26c78	7276	archive/docs-v0.3/I18N_RTL_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	1568d9f4726de20a8d07aad65993f5211a8dc1e61b4fbb63172b5acde2d79142	25696	archive/docs-v0.3/LOGISTICS_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	6eae18bd40dc1357b2faac9a7d23a2f2a01aa5e8ffab3fde1088a77f084fcf7d	7463	archive/docs-v0.3/MASTER_PLAN.md	K3: archive/ aktarılmaz
+HARİÇ	b94c5bfd83411cc2d6eb21079b184e77c680b25d91a2dbeefcd5fb28e787427b	10518	archive/docs-v0.3/OPEN_QUESTIONS.md	K3: archive/ aktarılmaz
+HARİÇ	7ebd5fd38229f0ff47168be414d251ebce638cb71a431f73c18b9263b1c0eee1	7823	archive/docs-v0.3/ORDER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	7d7c77a9bf3a697da7ebab58dfe73a99712774756d67184ffe9721b16cf0324b	5050	archive/docs-v0.3/PAYMENT_INTEGRATION.md	K3: archive/ aktarılmaz
+HARİÇ	96ba3b639e92c44fe2814d28b46fcc272dcb5c499f89877e82c0326fa1fdce1e	26146	archive/docs-v0.3/PRODUCT_REQUIREMENTS.md	K3: archive/ aktarılmaz
+HARİÇ	1abbb25aac97c42cd96cfab12e5f7892f1f8f936f70ec05fe4b2bad5b46b8ed5	9296	archive/docs-v0.3/PROJECT_STATUS.md	K3: archive/ aktarılmaz
+HARİÇ	13d22179af90ec7ce56c386154e60e39fbb78450a908a3cabdf09c9e7608a1cd	5591	archive/docs-v0.3/README.md	K3: archive/ aktarılmaz
+HARİÇ	572f2353672e8e9bd2a46414d855e67bc3fbf5f41b86ba8e237584c1c6080bba	8430	archive/docs-v0.3/RISK_REGISTER.md	K3: archive/ aktarılmaz
+HARİÇ	b3f75d47fa1f57209010b87e7a19b92776153fb714e5b2b3ee244544c58051a6	13926	archive/docs-v0.3/SECURITY.md	K3: archive/ aktarılmaz
+HARİÇ	a3c2e0de45e582ed1d2dc47af16c6288a2f048419e61721ebf4ba5a9e1e1181a	4248	archive/docs-v0.3/SELLER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	4c2927c98b65b7b7dcf6b46fe35692c062c04663cb9598ac07fc308219a0e1c7	4594	archive/docs-v0.3/SHA256SUMS	K3: archive/ aktarılmaz
+HARİÇ	f48ebad95aac19649cfcad5d11187ca1f0f0248770c9edd7e1ceed943345b63d	12569	archive/docs-v0.3/STOREFRONT.md	K3: archive/ aktarılmaz
+HARİÇ	33fd32a765f40e285c9447fbb2a7ab7f6ab71fe6681587ce865a0138d16b4a3f	20789	archive/docs-v0.3/TESTING_STRATEGY.md	K3: archive/ aktarılmaz
+HARİÇ	40ae4cef4c3d92d339bab980f56a89480c1b87534927ad5f3315a4f8f776733b	1476	archive/docs-v0.3/decisions/ADR_001_MODULAR_MONOLITH.md	K3: archive/ aktarılmaz
+HARİÇ	eaf93b5790f36e5f563c8450a72287e4511b3d1f487586a820023187bee51172	1346	archive/docs-v0.3/decisions/ADR_002_BACKEND.md	K3: archive/ aktarılmaz
+HARİÇ	0926d64135e79c576355725c7ce3d264b37dd50374f8f47e9ff444917ad0af3a	1635	archive/docs-v0.3/decisions/ADR_003_DATABASE.md	K3: archive/ aktarılmaz
+HARİÇ	cb1b9c66742aed818dfbd590ea5fda8372ab278c622670a537651218bbccf2a5	1685	archive/docs-v0.3/decisions/ADR_004_AUTHENTICATION.md	K3: archive/ aktarılmaz
+HARİÇ	9856b678b6802738f06fae1cdf7e410f94035b605b5a55d41269e05cead8d495	6032	archive/docs-v0.3/decisions/ADR_005_MONEY_AND_CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	b2eaf260447c82b2062e4b7026c90983944e2cd9893fa4f3f4086c3086327164	2994	archive/docs-v0.3/decisions/ADR_006_LEDGER.md	K3: archive/ aktarılmaz
+HARİÇ	f1199e76fd36360f511b4eb17a0b2198ee465103df0837c243fa870ada3e2214	1541	archive/docs-v0.3/decisions/ADR_007_ORDER_ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	cc01586c6e86452d103ec5e174a42954d3a477f415e3240dd7ea2e63474b898f	851	archive/docs-v0.3/decisions/ADR_008_PAYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	a8a7103eaf1eaf8bd0bbdc2747aa9168397e823b086ceb2eedfc3604e75ba32c	3368	archive/docs-v0.3/decisions/ADR_009_STOREFRONT_RENDERING.md	K3: archive/ aktarılmaz
+HARİÇ	e5c0ec40655c5eadb98266ae323ed145a5e1fd5fe62e9e5afaade3acd97c4e52	1065	archive/docs-v0.3/decisions/ADR_010_BACKGROUND_JOBS.md	K3: archive/ aktarılmaz
+HARİÇ	60ab10f1b8f6a555fedc68f27d09ae00acb9875feaadfa4cfb74e32e115b1b97	724	archive/docs-v0.3/decisions/ADR_011_SEARCH.md	K3: archive/ aktarılmaz
+HARİÇ	dc5d49765eda18505fda78022a08767900be48f222d5bb5c64a6f52cc22d6cd2	918	archive/docs-v0.3/decisions/ADR_012_FILE_STORAGE.md	K3: archive/ aktarılmaz
+HARİÇ	240665aeadf032a45aac5968dc9eb97107e3be952a25af0d107a384da2c506ea	7008	archive/docs-v0.3/decisions/ADR_013_APPROVAL_INTEGRITY.md	K3: archive/ aktarılmaz
+HARİÇ	69aad4907fd403a539e7091b8ca36fcf0f6864d4edb3cb0a038b53e8fd6cf40a	2771	archive/docs-v0.3/decisions/ADR_014_SETTLEMENT_AND_TREASURY.md	K3: archive/ aktarılmaz
+HARİÇ	2f4ec31762d90c807ab3edd10c9018b864aa59a6a4dca12dee7a259e6c564eab	6393	archive/docs-v0.3/decisions/ADR_015_PILOT_COURIER_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	815c29098acc040f01c171ca4b0297e1bada95daaf4566a18c14e8034e62b97d	8281	archive/docs-v0.3/phases/PHASE_00.md	K3: archive/ aktarılmaz
+HARİÇ	27a5abe48e1490d2565255f509862386d18156e80af5b6eb8a1cfd494118881f	7761	archive/docs-v0.3/phases/PHASE_01.md	K3: archive/ aktarılmaz
+HARİÇ	bbab2fc76af81e033493c71698a9d7be4ae62929de7583f1cb07199199472e67	8995	archive/docs-v0.3/phases/PHASE_02.md	K3: archive/ aktarılmaz
+HARİÇ	b6c672fbe10b5bc05a1e86a14f9f64d5b53293a81a6e6545ff7102461bb8350c	8119	archive/docs-v0.3/phases/PHASE_03.md	K3: archive/ aktarılmaz
+HARİÇ	d3586238e44ea1ae50e91fa8eea9c01b825f06896d954ada46db0ee32daca46a	15237	archive/docs-v0.3/phases/PHASE_04.md	K3: archive/ aktarılmaz
+HARİÇ	a17fc694e026cabf318182d2861df5d199fbe9e40e191aa5d43d2a11d4d9419b	12300	archive/docs-v0.3/phases/PHASE_05.md	K3: archive/ aktarılmaz
+HARİÇ	088e9080ffa8fa6e866371fe9ede5914bf4aec3ea3c71cbba9cedc171d4a21a7	7515	archive/docs-v0.3/phases/PHASE_06.md	K3: archive/ aktarılmaz
+HARİÇ	c4a7759a51dcf57c6eab814669e9311c46be1288ca17570a374cb50ffe828b58	2696	archive/docs-v0.3/phases/PHASE_07.md	K3: archive/ aktarılmaz
+HARİÇ	b5269a4fc098f9a317defea90c6a8af6fa5c9b5f312e2f17d52a11e73659eb55	10490	archive/docs-v0.4.1/ADMIN_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	4e4ad4e47caac9ffaa9466cdb472f00d45b8e00f92130631716880d310e2205f	20326	archive/docs-v0.4.1/API_CONTRACTS.md	K3: archive/ aktarılmaz
+HARİÇ	b83e48e7a84e2ff276351f266b73cbd768464b1315afc36f068d3bf16f7beaa6	16413	archive/docs-v0.4.1/ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	4a4cfc5bceff8a32b098f46cf796ac51533186a6bd7b903e155716c6870983b0	398	archive/docs-v0.4.1/ARCHIVE_NOTE.md	K3: archive/ aktarılmaz
+HARİÇ	5fd27bfb0e1735bd7b882a54a4dd3196173b92d251bcd7b265c34ab16b509605	15168	archive/docs-v0.4.1/AUTH_AND_ACCESS_CONTROL.md	K3: archive/ aktarılmaz
+HARİÇ	f4fcbd800f0d6c4faf1cbe427c40b5f77443d49e2f23a21392434053ca440780	5917	archive/docs-v0.4.1/CATALOG_AND_INVENTORY.md	K3: archive/ aktarılmaz
+HARİÇ	159ad4195e3fc10a7c14e9bee0d0fe0aa648ce09f11203cff29f143bbc6478aa	28085	archive/docs-v0.4.1/COD_LIFECYCLE.md	K3: archive/ aktarılmaz
+HARİÇ	70d55b719855ef67af14229d2eb42fd97dafc011482044db7b2ca044a5c0e933	25781	archive/docs-v0.4.1/CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	8d76a45de9a3b430eddff62e5b046108ea2707407adab3705c383a5a54a50d29	146029	archive/docs-v0.4.1/DATABASE_DESIGN.md	K3: archive/ aktarılmaz
+HARİÇ	b4824df626760d341f137555766fcefaf7a9f2fcef56035f8186664f6323211f	9419	archive/docs-v0.4.1/DEPLOYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	0e61a58c904c2150699d309eb27fd93ec17314203b650757003fc2f47f539880	3868	archive/docs-v0.4.1/DESIGN_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	1574b61f9081030a9b7917440af6aa0fcc5ed3055ee171c4641980fb114f0ee2	6028	archive/docs-v0.4.1/DEVELOPMENT_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	9f2861f544465d05a1d61afa8c76fd09de472aca51e4559e87f5ca9aa623667a	8328	archive/docs-v0.4.1/EXTERNAL_DEPENDENCIES.md	K3: archive/ aktarılmaz
+HARİÇ	87721e7aea1f54d94c38e8b4b4d0c3abe8bc0d2b3fe200080d00c91f6603c68f	31849	archive/docs-v0.4.1/FINANCIAL_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	0dec9232642a4c9d154ee82d15a7bf92f57a8dec39d35ac524ae77509ac26c78	7276	archive/docs-v0.4.1/I18N_RTL_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	69cd7a7674c20aa664d36d4f1df91522a2627a6a3ecdd82064f4fc1147cc6f61	33364	archive/docs-v0.4.1/LOGISTICS_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	6bba4908ced9c84ef1859e02653d17db353ff848b302faed5d63489050cfa4cb	7788	archive/docs-v0.4.1/MASTER_PLAN.md	K3: archive/ aktarılmaz
+HARİÇ	5b91c1e61aed35afe8ea85898875c35fe94a353d86350eee119137164090a7b2	17369	archive/docs-v0.4.1/OPEN_QUESTIONS.md	K3: archive/ aktarılmaz
+HARİÇ	7ebd5fd38229f0ff47168be414d251ebce638cb71a431f73c18b9263b1c0eee1	7823	archive/docs-v0.4.1/ORDER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	7d7c77a9bf3a697da7ebab58dfe73a99712774756d67184ffe9721b16cf0324b	5050	archive/docs-v0.4.1/PAYMENT_INTEGRATION.md	K3: archive/ aktarılmaz
+HARİÇ	027946745d652a7e4ab978de92a0198a5a1b973dcf9039a064f1d5b9c28550e9	28376	archive/docs-v0.4.1/PRODUCT_REQUIREMENTS.md	K3: archive/ aktarılmaz
+HARİÇ	4052ec593c4f52d585f34a4cc626fda3ed6ae1c09b64f44ad72159c28d4fa963	14406	archive/docs-v0.4.1/PROJECT_STATUS.md	K3: archive/ aktarılmaz
+HARİÇ	5bc7fa6f37774307102de033d22c6eaa6e7eed809168e3204b836aaa417c612b	5889	archive/docs-v0.4.1/README.md	K3: archive/ aktarılmaz
+HARİÇ	3c94df377497976a4136287aa1fe987ed814327e4c0fec8db38e257a418295ef	8798	archive/docs-v0.4.1/RISK_REGISTER.md	K3: archive/ aktarılmaz
+HARİÇ	5b8a30451c361cf26cdf7fbe15dca7558e7c7587cc738210086a76e953b02420	14472	archive/docs-v0.4.1/SECURITY.md	K3: archive/ aktarılmaz
+HARİÇ	a3c2e0de45e582ed1d2dc47af16c6288a2f048419e61721ebf4ba5a9e1e1181a	4248	archive/docs-v0.4.1/SELLER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	ec1942e45792ed8d5029300707c4ecb19d515a97c65797d4e0633d689dc16bc9	4594	archive/docs-v0.4.1/SHA256SUMS	K3: archive/ aktarılmaz
+HARİÇ	cbe087920a8b4004a367db14260c76036bba901230fd850978fa7420fd112b58	12924	archive/docs-v0.4.1/STOREFRONT.md	K3: archive/ aktarılmaz
+HARİÇ	c9f5e421521333a85089292df0f8d8ba0ed827059bc5de0dc17ef350b558a28e	29470	archive/docs-v0.4.1/TESTING_STRATEGY.md	K3: archive/ aktarılmaz
+HARİÇ	40ae4cef4c3d92d339bab980f56a89480c1b87534927ad5f3315a4f8f776733b	1476	archive/docs-v0.4.1/decisions/ADR_001_MODULAR_MONOLITH.md	K3: archive/ aktarılmaz
+HARİÇ	eaf93b5790f36e5f563c8450a72287e4511b3d1f487586a820023187bee51172	1346	archive/docs-v0.4.1/decisions/ADR_002_BACKEND.md	K3: archive/ aktarılmaz
+HARİÇ	0926d64135e79c576355725c7ce3d264b37dd50374f8f47e9ff444917ad0af3a	1635	archive/docs-v0.4.1/decisions/ADR_003_DATABASE.md	K3: archive/ aktarılmaz
+HARİÇ	cb1b9c66742aed818dfbd590ea5fda8372ab278c622670a537651218bbccf2a5	1685	archive/docs-v0.4.1/decisions/ADR_004_AUTHENTICATION.md	K3: archive/ aktarılmaz
+HARİÇ	d510b15c5f87c5155e3d49afaa947c8d917dd8db30c1f29c7bc94e1420fca755	9706	archive/docs-v0.4.1/decisions/ADR_005_MONEY_AND_CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	b2eaf260447c82b2062e4b7026c90983944e2cd9893fa4f3f4086c3086327164	2994	archive/docs-v0.4.1/decisions/ADR_006_LEDGER.md	K3: archive/ aktarılmaz
+HARİÇ	f1199e76fd36360f511b4eb17a0b2198ee465103df0837c243fa870ada3e2214	1541	archive/docs-v0.4.1/decisions/ADR_007_ORDER_ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	cc01586c6e86452d103ec5e174a42954d3a477f415e3240dd7ea2e63474b898f	851	archive/docs-v0.4.1/decisions/ADR_008_PAYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	a8a7103eaf1eaf8bd0bbdc2747aa9168397e823b086ceb2eedfc3604e75ba32c	3368	archive/docs-v0.4.1/decisions/ADR_009_STOREFRONT_RENDERING.md	K3: archive/ aktarılmaz
+HARİÇ	e5c0ec40655c5eadb98266ae323ed145a5e1fd5fe62e9e5afaade3acd97c4e52	1065	archive/docs-v0.4.1/decisions/ADR_010_BACKGROUND_JOBS.md	K3: archive/ aktarılmaz
+HARİÇ	60ab10f1b8f6a555fedc68f27d09ae00acb9875feaadfa4cfb74e32e115b1b97	724	archive/docs-v0.4.1/decisions/ADR_011_SEARCH.md	K3: archive/ aktarılmaz
+HARİÇ	dc5d49765eda18505fda78022a08767900be48f222d5bb5c64a6f52cc22d6cd2	918	archive/docs-v0.4.1/decisions/ADR_012_FILE_STORAGE.md	K3: archive/ aktarılmaz
+HARİÇ	7cf9211975121e141d1ac21b8eacd0a7c84fbaf709e7ecfd6d878446b6755c18	7582	archive/docs-v0.4.1/decisions/ADR_013_APPROVAL_INTEGRITY.md	K3: archive/ aktarılmaz
+HARİÇ	69aad4907fd403a539e7091b8ca36fcf0f6864d4edb3cb0a038b53e8fd6cf40a	2771	archive/docs-v0.4.1/decisions/ADR_014_SETTLEMENT_AND_TREASURY.md	K3: archive/ aktarılmaz
+HARİÇ	b4786ebac7209dac75cf76cc5d4dea005f9d8cc485e4f8925b4e826377863124	8348	archive/docs-v0.4.1/decisions/ADR_015_PILOT_COURIER_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	815c29098acc040f01c171ca4b0297e1bada95daaf4566a18c14e8034e62b97d	8281	archive/docs-v0.4.1/phases/PHASE_00.md	K3: archive/ aktarılmaz
+HARİÇ	27a5abe48e1490d2565255f509862386d18156e80af5b6eb8a1cfd494118881f	7761	archive/docs-v0.4.1/phases/PHASE_01.md	K3: archive/ aktarılmaz
+HARİÇ	ee496cd0499dfa1c4e562870450e0ade286879de2daf9fdb8c3a3e1b67c7caad	9291	archive/docs-v0.4.1/phases/PHASE_02.md	K3: archive/ aktarılmaz
+HARİÇ	b6c672fbe10b5bc05a1e86a14f9f64d5b53293a81a6e6545ff7102461bb8350c	8119	archive/docs-v0.4.1/phases/PHASE_03.md	K3: archive/ aktarılmaz
+HARİÇ	9376720e2234e7bba15f1649b574caeaaa88a1034af16724c71f92e03089a20c	16158	archive/docs-v0.4.1/phases/PHASE_04.md	K3: archive/ aktarılmaz
+HARİÇ	df4f8347dce13f70634bca3b9a943e66413e4090d3f39610ad7df36a8fbe163b	12624	archive/docs-v0.4.1/phases/PHASE_05.md	K3: archive/ aktarılmaz
+HARİÇ	d90f5fd4d7f4b41bb8ba5f665eb62de718dd1c46d9da3ff209a6277af7484ae6	8264	archive/docs-v0.4.1/phases/PHASE_06.md	K3: archive/ aktarılmaz
+HARİÇ	c4a7759a51dcf57c6eab814669e9311c46be1288ca17570a374cb50ffe828b58	2696	archive/docs-v0.4.1/phases/PHASE_07.md	K3: archive/ aktarılmaz
+HARİÇ	d58ad5474aca1ed0c35292acf978aba071ce3ae8bf690b14f76bd0b5aaf54195	11332	archive/docs-v0.4.2/ADMIN_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	0cf7086dc5b01dbd610e4f4959507b89bf6282be01813ec7d44f847536b00e06	21897	archive/docs-v0.4.2/API_CONTRACTS.md	K3: archive/ aktarılmaz
+HARİÇ	b83e48e7a84e2ff276351f266b73cbd768464b1315afc36f068d3bf16f7beaa6	16413	archive/docs-v0.4.2/ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	88b8b8e73fdf97af4afb1d27e2196d38a2b9bd24740b95655305a738b38f193d	389	archive/docs-v0.4.2/ARCHIVE_NOTE.md	K3: archive/ aktarılmaz
+HARİÇ	5fd27bfb0e1735bd7b882a54a4dd3196173b92d251bcd7b265c34ab16b509605	15168	archive/docs-v0.4.2/AUTH_AND_ACCESS_CONTROL.md	K3: archive/ aktarılmaz
+HARİÇ	f4fcbd800f0d6c4faf1cbe427c40b5f77443d49e2f23a21392434053ca440780	5917	archive/docs-v0.4.2/CATALOG_AND_INVENTORY.md	K3: archive/ aktarılmaz
+HARİÇ	68249409105f7c9c198cd4dc365aa1b57291733b4d708fbe4f867b34a8b66e3b	30517	archive/docs-v0.4.2/COD_LIFECYCLE.md	K3: archive/ aktarılmaz
+HARİÇ	70d55b719855ef67af14229d2eb42fd97dafc011482044db7b2ca044a5c0e933	25781	archive/docs-v0.4.2/CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	8605502c16c4e2a4e0eca65f291ab7878db979822175556040a902267b6bcfe7	149376	archive/docs-v0.4.2/DATABASE_DESIGN.md	K3: archive/ aktarılmaz
+HARİÇ	b4824df626760d341f137555766fcefaf7a9f2fcef56035f8186664f6323211f	9419	archive/docs-v0.4.2/DEPLOYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	0e61a58c904c2150699d309eb27fd93ec17314203b650757003fc2f47f539880	3868	archive/docs-v0.4.2/DESIGN_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	1574b61f9081030a9b7917440af6aa0fcc5ed3055ee171c4641980fb114f0ee2	6028	archive/docs-v0.4.2/DEVELOPMENT_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	9f2861f544465d05a1d61afa8c76fd09de472aca51e4559e87f5ca9aa623667a	8328	archive/docs-v0.4.2/EXTERNAL_DEPENDENCIES.md	K3: archive/ aktarılmaz
+HARİÇ	87721e7aea1f54d94c38e8b4b4d0c3abe8bc0d2b3fe200080d00c91f6603c68f	31849	archive/docs-v0.4.2/FINANCIAL_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	0dec9232642a4c9d154ee82d15a7bf92f57a8dec39d35ac524ae77509ac26c78	7276	archive/docs-v0.4.2/I18N_RTL_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	96471ddb29b74cc5e6535f4dff66b79813e7463f072699305a9b9e7b0784c25d	40637	archive/docs-v0.4.2/LOGISTICS_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	6bba4908ced9c84ef1859e02653d17db353ff848b302faed5d63489050cfa4cb	7788	archive/docs-v0.4.2/MASTER_PLAN.md	K3: archive/ aktarılmaz
+HARİÇ	7db53835d53e6ddea35a7304eadc37261b349b66e8f4a5930164bece37fba01c	19194	archive/docs-v0.4.2/OPEN_QUESTIONS.md	K3: archive/ aktarılmaz
+HARİÇ	7ebd5fd38229f0ff47168be414d251ebce638cb71a431f73c18b9263b1c0eee1	7823	archive/docs-v0.4.2/ORDER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	7d7c77a9bf3a697da7ebab58dfe73a99712774756d67184ffe9721b16cf0324b	5050	archive/docs-v0.4.2/PAYMENT_INTEGRATION.md	K3: archive/ aktarılmaz
+HARİÇ	72d0f424ee6899a172030e46d3eae1ca62e821bbb485ec173b8f055ab0e4f0f4	29249	archive/docs-v0.4.2/PRODUCT_REQUIREMENTS.md	K3: archive/ aktarılmaz
+HARİÇ	e845ec66952c5352563780d5e2a727a6fb8126cd1201c0de5a64450cb26a7e5d	15891	archive/docs-v0.4.2/PROJECT_STATUS.md	K3: archive/ aktarılmaz
+HARİÇ	0dec0aa3ebb88fb985b22b2b57b929f234064e43f9888f79e409a605e8c07ba4	5953	archive/docs-v0.4.2/README.md	K3: archive/ aktarılmaz
+HARİÇ	3c94df377497976a4136287aa1fe987ed814327e4c0fec8db38e257a418295ef	8798	archive/docs-v0.4.2/RISK_REGISTER.md	K3: archive/ aktarılmaz
+HARİÇ	5b8a30451c361cf26cdf7fbe15dca7558e7c7587cc738210086a76e953b02420	14472	archive/docs-v0.4.2/SECURITY.md	K3: archive/ aktarılmaz
+HARİÇ	a3c2e0de45e582ed1d2dc47af16c6288a2f048419e61721ebf4ba5a9e1e1181a	4248	archive/docs-v0.4.2/SELLER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	404a56bb7ad13c750d3f16ce5d35481a594b96e1cf537bb73c9378358d3af2a7	4594	archive/docs-v0.4.2/SHA256SUMS	K3: archive/ aktarılmaz
+HARİÇ	cbe087920a8b4004a367db14260c76036bba901230fd850978fa7420fd112b58	12924	archive/docs-v0.4.2/STOREFRONT.md	K3: archive/ aktarılmaz
+HARİÇ	36d0592540de14864f2f1818fab99a0878ded6eae7d15b0755077679a7e0d91e	36676	archive/docs-v0.4.2/TESTING_STRATEGY.md	K3: archive/ aktarılmaz
+HARİÇ	40ae4cef4c3d92d339bab980f56a89480c1b87534927ad5f3315a4f8f776733b	1476	archive/docs-v0.4.2/decisions/ADR_001_MODULAR_MONOLITH.md	K3: archive/ aktarılmaz
+HARİÇ	eaf93b5790f36e5f563c8450a72287e4511b3d1f487586a820023187bee51172	1346	archive/docs-v0.4.2/decisions/ADR_002_BACKEND.md	K3: archive/ aktarılmaz
+HARİÇ	0926d64135e79c576355725c7ce3d264b37dd50374f8f47e9ff444917ad0af3a	1635	archive/docs-v0.4.2/decisions/ADR_003_DATABASE.md	K3: archive/ aktarılmaz
+HARİÇ	cb1b9c66742aed818dfbd590ea5fda8372ab278c622670a537651218bbccf2a5	1685	archive/docs-v0.4.2/decisions/ADR_004_AUTHENTICATION.md	K3: archive/ aktarılmaz
+HARİÇ	d510b15c5f87c5155e3d49afaa947c8d917dd8db30c1f29c7bc94e1420fca755	9706	archive/docs-v0.4.2/decisions/ADR_005_MONEY_AND_CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	b2eaf260447c82b2062e4b7026c90983944e2cd9893fa4f3f4086c3086327164	2994	archive/docs-v0.4.2/decisions/ADR_006_LEDGER.md	K3: archive/ aktarılmaz
+HARİÇ	f1199e76fd36360f511b4eb17a0b2198ee465103df0837c243fa870ada3e2214	1541	archive/docs-v0.4.2/decisions/ADR_007_ORDER_ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	cc01586c6e86452d103ec5e174a42954d3a477f415e3240dd7ea2e63474b898f	851	archive/docs-v0.4.2/decisions/ADR_008_PAYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	a8a7103eaf1eaf8bd0bbdc2747aa9168397e823b086ceb2eedfc3604e75ba32c	3368	archive/docs-v0.4.2/decisions/ADR_009_STOREFRONT_RENDERING.md	K3: archive/ aktarılmaz
+HARİÇ	e5c0ec40655c5eadb98266ae323ed145a5e1fd5fe62e9e5afaade3acd97c4e52	1065	archive/docs-v0.4.2/decisions/ADR_010_BACKGROUND_JOBS.md	K3: archive/ aktarılmaz
+HARİÇ	60ab10f1b8f6a555fedc68f27d09ae00acb9875feaadfa4cfb74e32e115b1b97	724	archive/docs-v0.4.2/decisions/ADR_011_SEARCH.md	K3: archive/ aktarılmaz
+HARİÇ	dc5d49765eda18505fda78022a08767900be48f222d5bb5c64a6f52cc22d6cd2	918	archive/docs-v0.4.2/decisions/ADR_012_FILE_STORAGE.md	K3: archive/ aktarılmaz
+HARİÇ	7cf9211975121e141d1ac21b8eacd0a7c84fbaf709e7ecfd6d878446b6755c18	7582	archive/docs-v0.4.2/decisions/ADR_013_APPROVAL_INTEGRITY.md	K3: archive/ aktarılmaz
+HARİÇ	69aad4907fd403a539e7091b8ca36fcf0f6864d4edb3cb0a038b53e8fd6cf40a	2771	archive/docs-v0.4.2/decisions/ADR_014_SETTLEMENT_AND_TREASURY.md	K3: archive/ aktarılmaz
+HARİÇ	1985046c2e77ab9762a7a35a9d6c7109ebab2e50d37c5acde1e5719fbf3d3c06	8642	archive/docs-v0.4.2/decisions/ADR_015_PILOT_COURIER_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	815c29098acc040f01c171ca4b0297e1bada95daaf4566a18c14e8034e62b97d	8281	archive/docs-v0.4.2/phases/PHASE_00.md	K3: archive/ aktarılmaz
+HARİÇ	27a5abe48e1490d2565255f509862386d18156e80af5b6eb8a1cfd494118881f	7761	archive/docs-v0.4.2/phases/PHASE_01.md	K3: archive/ aktarılmaz
+HARİÇ	ee496cd0499dfa1c4e562870450e0ade286879de2daf9fdb8c3a3e1b67c7caad	9291	archive/docs-v0.4.2/phases/PHASE_02.md	K3: archive/ aktarılmaz
+HARİÇ	b6c672fbe10b5bc05a1e86a14f9f64d5b53293a81a6e6545ff7102461bb8350c	8119	archive/docs-v0.4.2/phases/PHASE_03.md	K3: archive/ aktarılmaz
+HARİÇ	3903fac1a758410c4e01e44e172c3d8c58c0d47fed57ba2cc6295f2170e085a8	16571	archive/docs-v0.4.2/phases/PHASE_04.md	K3: archive/ aktarılmaz
+HARİÇ	df4f8347dce13f70634bca3b9a943e66413e4090d3f39610ad7df36a8fbe163b	12624	archive/docs-v0.4.2/phases/PHASE_05.md	K3: archive/ aktarılmaz
+HARİÇ	d90f5fd4d7f4b41bb8ba5f665eb62de718dd1c46d9da3ff209a6277af7484ae6	8264	archive/docs-v0.4.2/phases/PHASE_06.md	K3: archive/ aktarılmaz
+HARİÇ	c4a7759a51dcf57c6eab814669e9311c46be1288ca17570a374cb50ffe828b58	2696	archive/docs-v0.4.2/phases/PHASE_07.md	K3: archive/ aktarılmaz
+HARİÇ	b5269a4fc098f9a317defea90c6a8af6fa5c9b5f312e2f17d52a11e73659eb55	10490	archive/docs-v0.4/ADMIN_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	4e4ad4e47caac9ffaa9466cdb472f00d45b8e00f92130631716880d310e2205f	20326	archive/docs-v0.4/API_CONTRACTS.md	K3: archive/ aktarılmaz
+HARİÇ	b83e48e7a84e2ff276351f266b73cbd768464b1315afc36f068d3bf16f7beaa6	16413	archive/docs-v0.4/ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	d84034418fb31c9f4c418bcd02de68aad06f5933479c1d476518cbf5cf0d5b18	388	archive/docs-v0.4/ARCHIVE_NOTE.md	K3: archive/ aktarılmaz
+HARİÇ	5fd27bfb0e1735bd7b882a54a4dd3196173b92d251bcd7b265c34ab16b509605	15168	archive/docs-v0.4/AUTH_AND_ACCESS_CONTROL.md	K3: archive/ aktarılmaz
+HARİÇ	f4fcbd800f0d6c4faf1cbe427c40b5f77443d49e2f23a21392434053ca440780	5917	archive/docs-v0.4/CATALOG_AND_INVENTORY.md	K3: archive/ aktarılmaz
+HARİÇ	90a9ffd5396fabe60ea6cf6f5be0bbb816643c937a00bed8180512781b6a1409	27328	archive/docs-v0.4/COD_LIFECYCLE.md	K3: archive/ aktarılmaz
+HARİÇ	510e3c14ff90d2105d614778575cacd2e956e60b573543d4faaa8b55f3664889	23099	archive/docs-v0.4/CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	fb2fb455569b47248cabb15ae6569c83b958b9310cbfa8be12580191ae39ed6f	143663	archive/docs-v0.4/DATABASE_DESIGN.md	K3: archive/ aktarılmaz
+HARİÇ	b4824df626760d341f137555766fcefaf7a9f2fcef56035f8186664f6323211f	9419	archive/docs-v0.4/DEPLOYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	0e61a58c904c2150699d309eb27fd93ec17314203b650757003fc2f47f539880	3868	archive/docs-v0.4/DESIGN_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	1574b61f9081030a9b7917440af6aa0fcc5ed3055ee171c4641980fb114f0ee2	6028	archive/docs-v0.4/DEVELOPMENT_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	9f2861f544465d05a1d61afa8c76fd09de472aca51e4559e87f5ca9aa623667a	8328	archive/docs-v0.4/EXTERNAL_DEPENDENCIES.md	K3: archive/ aktarılmaz
+HARİÇ	87721e7aea1f54d94c38e8b4b4d0c3abe8bc0d2b3fe200080d00c91f6603c68f	31849	archive/docs-v0.4/FINANCIAL_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	0dec9232642a4c9d154ee82d15a7bf92f57a8dec39d35ac524ae77509ac26c78	7276	archive/docs-v0.4/I18N_RTL_GUIDE.md	K3: archive/ aktarılmaz
+HARİÇ	cbf12be98e3eceb79d452ce6afd2126e538bc8773d697413f1163ce3c3161c47	31075	archive/docs-v0.4/LOGISTICS_SYSTEM.md	K3: archive/ aktarılmaz
+HARİÇ	6bba4908ced9c84ef1859e02653d17db353ff848b302faed5d63489050cfa4cb	7788	archive/docs-v0.4/MASTER_PLAN.md	K3: archive/ aktarılmaz
+HARİÇ	856444e8b2abe97a8ca066b08c247f9a04ae693b5d080b82fb819b6b2922610b	14135	archive/docs-v0.4/OPEN_QUESTIONS.md	K3: archive/ aktarılmaz
+HARİÇ	7ebd5fd38229f0ff47168be414d251ebce638cb71a431f73c18b9263b1c0eee1	7823	archive/docs-v0.4/ORDER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	7d7c77a9bf3a697da7ebab58dfe73a99712774756d67184ffe9721b16cf0324b	5050	archive/docs-v0.4/PAYMENT_INTEGRATION.md	K3: archive/ aktarılmaz
+HARİÇ	e8bda0637c05ec8009e97d57fcd47b6d3a720f0806d5642d472990e950691943	28044	archive/docs-v0.4/PRODUCT_REQUIREMENTS.md	K3: archive/ aktarılmaz
+HARİÇ	de2d7c0d796e867a2ce15662cae4221bc612c700f5d6ed855749cc0a43780d60	12071	archive/docs-v0.4/PROJECT_STATUS.md	K3: archive/ aktarılmaz
+HARİÇ	69f3e7469aa697c5e002b67d075d6290ab17b4c7c8cc8fce093f580ab2a82987	5794	archive/docs-v0.4/README.md	K3: archive/ aktarılmaz
+HARİÇ	fdb6e35564733c62b7ef667783984204ec83888388e6d58722c2e0663cd81484	8569	archive/docs-v0.4/RISK_REGISTER.md	K3: archive/ aktarılmaz
+HARİÇ	5b8a30451c361cf26cdf7fbe15dca7558e7c7587cc738210086a76e953b02420	14472	archive/docs-v0.4/SECURITY.md	K3: archive/ aktarılmaz
+HARİÇ	a3c2e0de45e582ed1d2dc47af16c6288a2f048419e61721ebf4ba5a9e1e1181a	4248	archive/docs-v0.4/SELLER_MANAGEMENT.md	K3: archive/ aktarılmaz
+HARİÇ	e5c8b2da310b06b40b7656a814df5d6fe2291a8ce1a919a4a7f8017f70c28c35	4594	archive/docs-v0.4/SHA256SUMS	K3: archive/ aktarılmaz
+HARİÇ	cbe087920a8b4004a367db14260c76036bba901230fd850978fa7420fd112b58	12924	archive/docs-v0.4/STOREFRONT.md	K3: archive/ aktarılmaz
+HARİÇ	3c1fc23223f8b55c41ebc94ff0811487a62a8dd3ef520effe399a577e185724a	23800	archive/docs-v0.4/TESTING_STRATEGY.md	K3: archive/ aktarılmaz
+HARİÇ	40ae4cef4c3d92d339bab980f56a89480c1b87534927ad5f3315a4f8f776733b	1476	archive/docs-v0.4/decisions/ADR_001_MODULAR_MONOLITH.md	K3: archive/ aktarılmaz
+HARİÇ	eaf93b5790f36e5f563c8450a72287e4511b3d1f487586a820023187bee51172	1346	archive/docs-v0.4/decisions/ADR_002_BACKEND.md	K3: archive/ aktarılmaz
+HARİÇ	0926d64135e79c576355725c7ce3d264b37dd50374f8f47e9ff444917ad0af3a	1635	archive/docs-v0.4/decisions/ADR_003_DATABASE.md	K3: archive/ aktarılmaz
+HARİÇ	cb1b9c66742aed818dfbd590ea5fda8372ab278c622670a537651218bbccf2a5	1685	archive/docs-v0.4/decisions/ADR_004_AUTHENTICATION.md	K3: archive/ aktarılmaz
+HARİÇ	84749b6e3509f487ecb85cda16ea8cc0805a3dd2a40ffbb76a6db3da0daf6c66	8815	archive/docs-v0.4/decisions/ADR_005_MONEY_AND_CURRENCY.md	K3: archive/ aktarılmaz
+HARİÇ	b2eaf260447c82b2062e4b7026c90983944e2cd9893fa4f3f4086c3086327164	2994	archive/docs-v0.4/decisions/ADR_006_LEDGER.md	K3: archive/ aktarılmaz
+HARİÇ	f1199e76fd36360f511b4eb17a0b2198ee465103df0837c243fa870ada3e2214	1541	archive/docs-v0.4/decisions/ADR_007_ORDER_ARCHITECTURE.md	K3: archive/ aktarılmaz
+HARİÇ	cc01586c6e86452d103ec5e174a42954d3a477f415e3240dd7ea2e63474b898f	851	archive/docs-v0.4/decisions/ADR_008_PAYMENT.md	K3: archive/ aktarılmaz
+HARİÇ	a8a7103eaf1eaf8bd0bbdc2747aa9168397e823b086ceb2eedfc3604e75ba32c	3368	archive/docs-v0.4/decisions/ADR_009_STOREFRONT_RENDERING.md	K3: archive/ aktarılmaz
+HARİÇ	e5c0ec40655c5eadb98266ae323ed145a5e1fd5fe62e9e5afaade3acd97c4e52	1065	archive/docs-v0.4/decisions/ADR_010_BACKGROUND_JOBS.md	K3: archive/ aktarılmaz
+HARİÇ	60ab10f1b8f6a555fedc68f27d09ae00acb9875feaadfa4cfb74e32e115b1b97	724	archive/docs-v0.4/decisions/ADR_011_SEARCH.md	K3: archive/ aktarılmaz
+HARİÇ	dc5d49765eda18505fda78022a08767900be48f222d5bb5c64a6f52cc22d6cd2	918	archive/docs-v0.4/decisions/ADR_012_FILE_STORAGE.md	K3: archive/ aktarılmaz
+HARİÇ	7cf9211975121e141d1ac21b8eacd0a7c84fbaf709e7ecfd6d878446b6755c18	7582	archive/docs-v0.4/decisions/ADR_013_APPROVAL_INTEGRITY.md	K3: archive/ aktarılmaz
+HARİÇ	69aad4907fd403a539e7091b8ca36fcf0f6864d4edb3cb0a038b53e8fd6cf40a	2771	archive/docs-v0.4/decisions/ADR_014_SETTLEMENT_AND_TREASURY.md	K3: archive/ aktarılmaz
+HARİÇ	7c5b36a79818a737970ba86cad9e400a71209410f8d55091c03ab246e6160069	7724	archive/docs-v0.4/decisions/ADR_015_PILOT_COURIER_OPERATIONS.md	K3: archive/ aktarılmaz
+HARİÇ	815c29098acc040f01c171ca4b0297e1bada95daaf4566a18c14e8034e62b97d	8281	archive/docs-v0.4/phases/PHASE_00.md	K3: archive/ aktarılmaz
+HARİÇ	27a5abe48e1490d2565255f509862386d18156e80af5b6eb8a1cfd494118881f	7761	archive/docs-v0.4/phases/PHASE_01.md	K3: archive/ aktarılmaz
+HARİÇ	ee496cd0499dfa1c4e562870450e0ade286879de2daf9fdb8c3a3e1b67c7caad	9291	archive/docs-v0.4/phases/PHASE_02.md	K3: archive/ aktarılmaz
+HARİÇ	b6c672fbe10b5bc05a1e86a14f9f64d5b53293a81a6e6545ff7102461bb8350c	8119	archive/docs-v0.4/phases/PHASE_03.md	K3: archive/ aktarılmaz
+HARİÇ	9376720e2234e7bba15f1649b574caeaaa88a1034af16724c71f92e03089a20c	16158	archive/docs-v0.4/phases/PHASE_04.md	K3: archive/ aktarılmaz
+HARİÇ	df4f8347dce13f70634bca3b9a943e66413e4090d3f39610ad7df36a8fbe163b	12624	archive/docs-v0.4/phases/PHASE_05.md	K3: archive/ aktarılmaz
+HARİÇ	179478a46841fd2240ca20bf79a2614062ba97b1d6738af5dd6d4802aa7ecfb0	7819	archive/docs-v0.4/phases/PHASE_06.md	K3: archive/ aktarılmaz
+HARİÇ	c4a7759a51dcf57c6eab814669e9311c46be1288ca17570a374cb50ffe828b58	2696	archive/docs-v0.4/phases/PHASE_07.md	K3: archive/ aktarılmaz
+AKTARILACAK	1a4720d48bff7cee63a043d144315199665921512c0322d1e2e6448292ad163b	534	docker-compose.yml	Onaylı aday
+AKTARILACAK	d58ad5474aca1ed0c35292acf978aba071ce3ae8bf690b14f76bd0b5aaf54195	11332	docs/ADMIN_OPERATIONS.md	Onaylı aday
+AKTARILACAK	e3eee816a606da02d3bc4cdc71de0e4337f81060405341b520edf4a630ec3e5f	23821	docs/API_CONTRACTS.md	Onaylı aday
+AKTARILACAK	cb00c0bfb5bda106b454821ede0c4bde8d614688132b3347f4c9da2407b919b3	17198	docs/ARCHITECTURE.md	Onaylı aday
+AKTARILACAK	87ee82d3479cc1021d5697627b15f1f6a9634ace7e59cf74b396b96f92741147	15481	docs/AUTH_AND_ACCESS_CONTROL.md	🔒 D-39: içerik aynen; hash korunur
+AKTARILACAK	f4fcbd800f0d6c4faf1cbe427c40b5f77443d49e2f23a21392434053ca440780	5917	docs/CATALOG_AND_INVENTORY.md	Onaylı aday
+AKTARILACAK	ced90534eba8aa093322fb97e8b75928e0d7d21dc785fa1e1662e16317e23906	32188	docs/COD_LIFECYCLE.md	Onaylı aday
+AKTARILACAK	5b027e9df0edfb888b2846d7abcde74203115cd2f93209ab02676ce215588f6a	5667	docs/COST_SHEET.md	Onaylı aday
+AKTARILACAK	eae48823aa31539031aebc1baaebc21dd7b7237c88246d5b99c518297ff8dcdb	29251	docs/CURRENCY.md	Onaylı aday
+AKTARILACAK	227303c7ba7de02fb37c2221471477c3f636bc1f8be58ff87751655ec37c9775	164704	docs/DATABASE_DESIGN.md	Onaylı aday
+AKTARILACAK	531499fbf71e1ee4d160aea1b1c3a909e629fcd429141b2a78539eca1c92dbea	9454	docs/DEPLOYMENT.md	🔒 D-39: içerik aynen; hash korunur
+AKTARILACAK	3c35f8b1f46d2f4c4f72f9feee81e7ae9a28bb2e0e4bc83760bad8aaeb67eb7d	4588	docs/DESIGN_SYSTEM.md	Onaylı aday
+AKTARILACAK	3b6700b972fabbcf58fe37108e19074a6e8e8db1f00a9b80a60fd1969349f9fd	6373	docs/DEVELOPMENT_GUIDE.md	Onaylı aday
+AKTARILACAK	fc41f78733b842b19177a3e707bee3f2762e4f6f63d630733ecb84298697a4eb	9068	docs/EXTERNAL_DEPENDENCIES.md	🔒 D-39: içerik aynen; hash korunur
+AKTARILACAK	87721e7aea1f54d94c38e8b4b4d0c3abe8bc0d2b3fe200080d00c91f6603c68f	31849	docs/FINANCIAL_SYSTEM.md	Onaylı aday
+AKTARILACAK	069c257fb3df5c1cba00ba0fc6bf56817c7e5861b3bbc746c25d426644b1f6d9	10334	docs/I18N_RTL_GUIDE.md	Onaylı aday
+AKTARILACAK	da6b7040e4049e6218f7bb0f1e3f7af15125e8f0918665a749b4585cd1ca9199	44859	docs/LOGISTICS_SYSTEM.md	Onaylı aday
+AKTARILACAK	6bba4908ced9c84ef1859e02653d17db353ff848b302faed5d63489050cfa4cb	7788	docs/MASTER_PLAN.md	Onaylı aday
+AKTARILACAK	25951d46cf4154e24192771095da419f6a7bfa55963d0c7920406ee9b9f5a0df	27015	docs/OPEN_QUESTIONS.md	🔒 D-39: içerik aynen; hash korunur
+AKTARILACAK	7ebd5fd38229f0ff47168be414d251ebce638cb71a431f73c18b9263b1c0eee1	7823	docs/ORDER_MANAGEMENT.md	Onaylı aday
+AKTARILACAK	7d7c77a9bf3a697da7ebab58dfe73a99712774756d67184ffe9721b16cf0324b	5050	docs/PAYMENT_INTEGRATION.md	Onaylı aday
+AKTARILACAK	72d0f424ee6899a172030e46d3eae1ca62e821bbb485ec173b8f055ab0e4f0f4	29249	docs/PRODUCT_REQUIREMENTS.md	Onaylı aday
+AKTARILACAK	cb528a435a4835a51f35a7d2e9c3d1340c3e011cde63ebd97486e24a5d7137d4	21474	docs/PROJECT_STATUS.md	🔒 D-39: içerik aynen; hash korunur
+AKTARILACAK	f56d17867cac81e8604c9f9aaedb341f9d88d1f21910697e94aca8d4ac23121a	6171	docs/README.md	Onaylı aday
+AKTARILACAK	227c0c6f7f18397bc67945f7b2bd255942d48df67a4e86415a1b1c77912676fe	9822	docs/RISK_REGISTER.md	🔒 D-39: içerik aynen; hash korunur
+AKTARILACAK	5b8a30451c361cf26cdf7fbe15dca7558e7c7587cc738210086a76e953b02420	14472	docs/SECURITY.md	Onaylı aday
+AKTARILACAK	a3c2e0de45e582ed1d2dc47af16c6288a2f048419e61721ebf4ba5a9e1e1181a	4248	docs/SELLER_MANAGEMENT.md	Onaylı aday
+AKTARILACAK	ea52d7853010109803f892831c3388af4eb5ef1859b203fedd454a43cb0fef6d	26714	docs/STOREFRONT.md	Onaylı aday
+AKTARILACAK	5427c4bca8065d82ecf51b1e6a5c0847688775a1e8472d02e3522709309a8130	54316	docs/TESTING_STRATEGY.md	Onaylı aday
+AKTARILACAK	a679393c1da2f8921c2d2f02212a4edad6acdbabcf7ef69d2f8847cdd338efeb	9165	docs/TRANSFER_NOTES.md	Aktarım notu (D3; zamana bağlı ifadeler 2026-12-22 yeniden kontrol edildi)
+AKTARILACAK	40ae4cef4c3d92d339bab980f56a89480c1b87534927ad5f3315a4f8f776733b	1476	docs/decisions/ADR_001_MODULAR_MONOLITH.md	Onaylı aday
+AKTARILACAK	eaf93b5790f36e5f563c8450a72287e4511b3d1f487586a820023187bee51172	1346	docs/decisions/ADR_002_BACKEND.md	Onaylı aday
+AKTARILACAK	0926d64135e79c576355725c7ce3d264b37dd50374f8f47e9ff444917ad0af3a	1635	docs/decisions/ADR_003_DATABASE.md	Onaylı aday
+AKTARILACAK	cb1b9c66742aed818dfbd590ea5fda8372ab278c622670a537651218bbccf2a5	1685	docs/decisions/ADR_004_AUTHENTICATION.md	Onaylı aday
+AKTARILACAK	d510b15c5f87c5155e3d49afaa947c8d917dd8db30c1f29c7bc94e1420fca755	9706	docs/decisions/ADR_005_MONEY_AND_CURRENCY.md	Onaylı aday
+AKTARILACAK	b2eaf260447c82b2062e4b7026c90983944e2cd9893fa4f3f4086c3086327164	2994	docs/decisions/ADR_006_LEDGER.md	Onaylı aday
+AKTARILACAK	f1199e76fd36360f511b4eb17a0b2198ee465103df0837c243fa870ada3e2214	1541	docs/decisions/ADR_007_ORDER_ARCHITECTURE.md	Onaylı aday
+AKTARILACAK	cc01586c6e86452d103ec5e174a42954d3a477f415e3240dd7ea2e63474b898f	851	docs/decisions/ADR_008_PAYMENT.md	Onaylı aday
+AKTARILACAK	a8a7103eaf1eaf8bd0bbdc2747aa9168397e823b086ceb2eedfc3604e75ba32c	3368	docs/decisions/ADR_009_STOREFRONT_RENDERING.md	Onaylı aday
+AKTARILACAK	e5c0ec40655c5eadb98266ae323ed145a5e1fd5fe62e9e5afaade3acd97c4e52	1065	docs/decisions/ADR_010_BACKGROUND_JOBS.md	Onaylı aday
+AKTARILACAK	60ab10f1b8f6a555fedc68f27d09ae00acb9875feaadfa4cfb74e32e115b1b97	724	docs/decisions/ADR_011_SEARCH.md	Onaylı aday
+AKTARILACAK	dc5d49765eda18505fda78022a08767900be48f222d5bb5c64a6f52cc22d6cd2	918	docs/decisions/ADR_012_FILE_STORAGE.md	Onaylı aday
+AKTARILACAK	7cf9211975121e141d1ac21b8eacd0a7c84fbaf709e7ecfd6d878446b6755c18	7582	docs/decisions/ADR_013_APPROVAL_INTEGRITY.md	Onaylı aday
+AKTARILACAK	69aad4907fd403a539e7091b8ca36fcf0f6864d4edb3cb0a038b53e8fd6cf40a	2771	docs/decisions/ADR_014_SETTLEMENT_AND_TREASURY.md	Onaylı aday
+AKTARILACAK	1985046c2e77ab9762a7a35a9d6c7109ebab2e50d37c5acde1e5719fbf3d3c06	8642	docs/decisions/ADR_015_PILOT_COURIER_OPERATIONS.md	Onaylı aday
+AKTARILACAK	815c29098acc040f01c171ca4b0297e1bada95daaf4566a18c14e8034e62b97d	8281	docs/phases/PHASE_00.md	Onaylı aday
+AKTARILACAK	27a5abe48e1490d2565255f509862386d18156e80af5b6eb8a1cfd494118881f	7761	docs/phases/PHASE_01.md	Onaylı aday
+AKTARILACAK	ee496cd0499dfa1c4e562870450e0ade286879de2daf9fdb8c3a3e1b67c7caad	9291	docs/phases/PHASE_02.md	Onaylı aday
+AKTARILACAK	b6c672fbe10b5bc05a1e86a14f9f64d5b53293a81a6e6545ff7102461bb8350c	8119	docs/phases/PHASE_03.md	Onaylı aday
+AKTARILACAK	4a74c1925a37ebe54cdc1955d3ea1e73c2fbe1c31d6c4c25d3e8f9b2ec2ec334	16880	docs/phases/PHASE_04.md	Onaylı aday
+AKTARILACAK	cb266891b1bff4b04b6d652af7c02694698416dff63d53c423d31a3432f1e4b6	13368	docs/phases/PHASE_05.md	Onaylı aday
+AKTARILACAK	65a1b0363645775484561b2b31765d280f15fbc90f99cf83b0ae3bd42bf7b47b	9823	docs/phases/PHASE_06.md	Onaylı aday
+AKTARILACAK	c4a7759a51dcf57c6eab814669e9311c46be1288ca17570a374cb50ffe828b58	2696	docs/phases/PHASE_07.md	Onaylı aday
+HARİÇ	4947ef327e7bcac8f11cf2243d6c388c814028fb1a6e0ae0a3ebfb0c0ba53dce	46997	docs/reports/CLAUDE_DIR_CLASSIFICATION.tsv	K1 (2026-12-22): yerel hazırlık kaydı
+AKTARILACAK	6d6dfddb4121f58029f38de39d071a2deb44c99713214a45e0f95e72dc370a51	5532	docs/reports/E03_DB_REVIEW_CHECKLIST.md	Onaylı aday
+AKTARILACAK	06d4e1276bc9676d9d05f5c56b90dde80a5bc37d55051f0c4e0a0dc90dbb3190	5176	docs/reports/E06_API_REVIEW_PACKAGE.md	Onaylı aday
+AKTARILACAK	6fa977ed935c71217c8948fc7aa6f27f7d30cba2de62463aad45d2ca4009ab51	6539	docs/reports/G0_DOC_CHANGE_PROPOSAL.md	Onaylı aday
+AKTARILACAK	34589336ca92bafaa14cf4dd5f818d415a4a0c0398df089666905b774d2e1d96	4163	docs/reports/M0_6_BACKUP_PREPARATION.md	Onaylı aday
+AKTARILACAK	89bc72a4745a1b922662f08e2e5c5b1625ebbf4c31e049e7a1ca1a1869ad917a	17862	docs/reports/M0_REPORT.md	Onaylı aday
+AKTARILACAK	145d5a08f4d9d05aaa2b711a08b2529aaf7b49a82cfb892ef1b1d551128c971c	6925	docs/reports/M1_0_DECISIONS.md	Onaylı aday
+AKTARILACAK	b1647a86753692095605cbc7e7e955cc3a3c956163fa1f483f1db1612c59c21e	10697	docs/reports/M1_PLAN.md	Onaylı aday
+AKTARILACAK	1a0160ee36c0e9f2f4aa31c86a28f53e9448a68ceb22c33468e738c280f8fae0	19556	docs/reports/M1_REPORT.md	Onaylı aday
+AKTARILACAK	5a95258f7cf94d32db70126c14ba5a6bfa59ada5830def3238bc9c77762cc70c	11010	docs/reports/M2_1_DOC_CONFLICTS.md	Onaylı aday
+AKTARILACAK	1cb5c421cad50312634281899db4562fa3bdab8ec8284b089405581bc7e5e70d	20558	docs/reports/M2_REPORT.md	Onaylı aday
+AKTARILACAK	82806d987be1209e94abaff86ee7778222646b816289f4a29fbde76052b86b59	25310	docs/reports/M3_DOCS_REVIEW.md	Denetim kaydı raporu (sahip kararı 2026-12-22)
+AKTARILACAK	1222600baed5d7e79dbfe779e7fc76b8d9e30b7a295d2ce55d0641abce313e99	11850	docs/reports/M3_MANIFEST_FINAL_REVIEW.md	Denetim kaydı raporu (sahip kararı 2026-12-22, ikinci tur)
+AKTARILACAK	33d71d85b4c6b908fda81fcc707e397f7b202e33b68904197f3e5775c4616d0c	51594	docs/reports/M3_NON_DOCS_REVIEW.md	Denetim kaydı raporu (D4)
+AKTARILACAK	74a47d17a543c128216750f1c677093fbe24e1c7abe69bc73bae95054394e7dd	17697	docs/reports/M3_PREP_BLOCKERS.md	Onaylı aday
+AKTARILACAK	c970fc08b4bd13afa98651821f3f6d640ef7cff6cc9d7a0348647ea7bdcb01bb	9868	docs/reports/M3_PREP_MANIFEST_REVIEW.md	Onaylı aday
+AKTARILACAK	6c37d303b4fac2c77d0671c48f491517e91d16e1079b9c500afcbe203be7a648	25137	docs/reports/M3_TRANSFER_DECISIONS.md	Denetim kaydı raporu (sahip kararı 2026-12-22)
+AKTARILACAK	502d066f949b6315962cde8db7bd3e725b788171c2dcfbecc441fe781bb96f00	7600	docs/reports/M3_TRANSFER_VERIFY_FIX.md	Denetim kaydı raporu: verify düzeltmesi ve temiz klon doğrulaması (sahip kararı 2026-12-22)
+AKTARILACAK	aa462c0841df80a5fe314479ff1cb37e52fb7c6383c44c6ac9b61f63d3c75911	4272	docs/reports/PERF_HOME_SSR_PROPOSAL.md	Onaylı aday
+AKTARILACAK	dac35e34a957630f377b1aec64ce73b1644ff727ef2dd17b33cdbcb46661d5c9	201	eslint.config.mjs	Onaylı aday
+AKTARILACAK	639782f1728794628d3d3b45f2668cf011ae915d547de1d99a74ea5f9eb09dc7	5798	format-baseline.json	Onaylı aday
+AKTARILACAK	22ea1ad3a147138fa3112b722e531c63ac21a84fffa714cf0945fb7aa05e6d81	1101	package.json	Onaylı aday
+AKTARILACAK	80c2d6dfa8b89e04f1601f3b636969b403b04211c4c9e74e93fdf1721cd83107	6655	packages/config/eslint.mjs	Onaylı aday
+AKTARILACAK	f32cd18f96be7c999a56ec5c3e6a04b8b790c67df55ee5c0e9cacde2e1bfaf5d	605	packages/config/package.json	Onaylı aday
+AKTARILACAK	2ef0bf9c351f21a40de0cef026bc6c59c9dbcc356bc97d4d0342d80e342e24ac	328	packages/config/prettier.mjs	Onaylı aday
+AKTARILACAK	f4ec0181b5665743fcffed8538f599e1a79f0ae836c493190787bc7e0cfbe024	24	packages/config/test/fixtures/boundaries/apps/admin/src/x.ts	Onaylı aday
+AKTARILACAK	886c310c877d279c8771f409b42116e2669d7b88a0b1cf98c05d92dbb9791600	156	packages/config/test/fixtures/boundaries/apps/api/src/modules/ledger/index.ts	Onaylı aday
+AKTARILACAK	ce2526eda9ca9bea7d8036883fedad8405e7d6c4b9c7fdd8dd9fd416804c921b	47	packages/config/test/fixtures/boundaries/apps/api/src/modules/orders/index.ts	Onaylı aday
+AKTARILACAK	220d2e63937ffd2c0c4343e7d424f8398834e04b43bcd71dcc3250b7537209c9	26	packages/config/test/fixtures/boundaries/apps/api/src/modules/orders/orders.service.ts	Onaylı aday
+AKTARILACAK	bcba250661112cdfaac0cc57cb07bfd6a8a90607d538d8a9aa514acadb32ca4a	85	packages/config/test/fixtures/boundaries/apps/api/src/ui.ts	Onaylı aday
+AKTARILACAK	a88f29da0543f01837567348e71cdd7a8b687abb67ebb55fd96dc4f05f8ffc62	78	packages/config/test/fixtures/boundaries/apps/web/app/cross-app.ts	Onaylı aday
+AKTARILACAK	cb19c019050afe47f9f554beb84509f3bc3a409da9a46ad96dd7e90881d10689	75	packages/config/test/fixtures/boundaries/apps/web/app/cycle-a.ts	Onaylı aday
+AKTARILACAK	12c5f485104e5f92073062909e5e1e3da627de004d88f78e98288fa86e6c9d7c	75	packages/config/test/fixtures/boundaries/apps/web/app/cycle-b.ts	Onaylı aday
+AKTARILACAK	452877de55d6fa63eaa2e20090efe5e8d2b2fda68add735af1208ef20ec82668	95	packages/config/test/fixtures/boundaries/apps/web/app/deep.ts	Onaylı aday
+AKTARILACAK	3baa657d8a3758b1e8a2f5b6630b36de4743d5bc3cfb88bcc7d6b4929cb1131c	73	packages/config/test/fixtures/boundaries/apps/web/app/missing.ts	Onaylı aday
+AKTARILACAK	48c021892576e5ff68eac0b5ab2a3beb4b51945522ee7b1da9e4946f3e3a0aa6	91	packages/config/test/fixtures/boundaries/apps/web/app/ok.ts	Onaylı aday
+AKTARILACAK	0ebc1959da1fa4c0145910e3b4b7ce727ffc9a8ee2cd9c95557edeb0379936cd	77	packages/config/test/fixtures/boundaries/apps/web/app/uses-test.ts	Onaylı aday
+AKTARILACAK	f017cf92f05e097238bd7bdba695cd0a83b4c4729384b1ad79000b5674ce4a27	25	packages/config/test/fixtures/boundaries/apps/web/test/helper.ts	Onaylı aday
+AKTARILACAK	fabe55343d39110008b47401c6b27f50321131da371f3006e7eb7703067c7a33	145	packages/config/test/fixtures/boundaries/packages/contracts/src/index.ts	Onaylı aday
+AKTARILACAK	add2810a4806ddfcbce2ab8ebc34e12fd39fb7cf47570e6362618b975ba99bb7	77	packages/config/test/fixtures/boundaries/packages/i18n/src/bad.ts	Onaylı aday
+AKTARILACAK	e5fd52b1c355a587af20caa02676c4e4e4f0064bfd2005d9dd440b3d82a4322e	40	packages/config/test/fixtures/boundaries/packages/i18n/src/index.ts	Onaylı aday
+AKTARILACAK	200a996e81949298dd2046e1bb0a4d1ac125f6f7151e679b3caee068f0b6e51a	31	packages/config/test/fixtures/boundaries/packages/i18n/src/locales.ts	Onaylı aday
+AKTARILACAK	86e93693970c322888431c14c9c7b342e1aaf56d8afb94b5c83be78b99f5a66a	82	packages/config/test/fixtures/boundaries/packages/money/src/index.ts	Onaylı aday
+AKTARILACAK	37472c2d465f7c64e31e3ea2d42c5ebaa42254165a76e010ec6eca45fcc9bbe0	24	packages/config/test/fixtures/boundaries/packages/ui/src/index.ts	Onaylı aday
+AKTARILACAK	fb1f4dabfaebbf7ec2b61e66f0925e51ff8ed51a1926548052b899198e9a9c71	76	packages/config/test/fixtures/boundaries/packages/ui/src/to-app.ts	Onaylı aday
+AKTARILACAK	18440f4652eff86237bfe89e651833dd85eb90ab51b18bd6725cc1a2789818c7	3704	packages/config/test/module-boundaries.test.ts	Onaylı aday
+AKTARILACAK	9c9f3481a0f0c70c8b99d42a2308499a8e690b0b2d57a990e62d42270ba0b0fb	496	packages/config/tsconfig.base.json	Onaylı aday
+AKTARILACAK	3bbc85a8838699959a903d3ee01d7c1ee0e5e0973e6fbdae4c221d6051521cb5	225	packages/config/tsconfig.json	Onaylı aday
+AKTARILACAK	1c3b24c8515b67a6cb2a7e8e06f2c86cde90a6f33344699ec2992b4c961a11f7	143	packages/config/vitest.config.ts	Onaylı aday
+AKTARILACAK	c98f43249491fca4971b3516118c52941a311d2d3a452e7919adf06b61e229ea	690	packages/contracts/package.json	Onaylı aday
+AKTARILACAK	542977a67773d74fd24c97969ce1c26476f55a28738db3b9b4e039e6065bd93c	2954	packages/contracts/src/errors.ts	Onaylı aday
+AKTARILACAK	7aaf070b1ec51719d539cd244844800525e362cc89174b5734500b5549cc1eb1	697	packages/contracts/src/index.ts	Onaylı aday
+AKTARILACAK	6282835cc287311cb199d050f53f73fa6d1b0740a3588a3b056bece88ade0427	3244	packages/contracts/src/money.ts	Onaylı aday
+AKTARILACAK	545c4ca13c404602f3ae821aff72efac70fe8fdba0245013b4afbddcc2849502	1815	packages/contracts/src/pagination.ts	Onaylı aday
+AKTARILACAK	f04f2dc6e4514afd4ac6be84a898b2328bc9770ba272c24619a7ec0fd08a5d6a	3252	packages/contracts/test/amount-bounds.test.ts	Onaylı aday
+AKTARILACAK	429a9f0780a1d5246eaf195e5f1e34648f28012d9b2898549231ac0705d21135	4913	packages/contracts/test/amount-columns.ts	Onaylı aday
+AKTARILACAK	8a1439a00dd5a4bf42cd5c38141cb7abb766d980d04939372f2db0387229cf94	11368	packages/contracts/test/contracts.test.ts	Onaylı aday
+AKTARILACAK	7ab1d1ea3ff04bb2b5a8df9d17e5958581bcc51bf1c3aeee732cc85fa182fcf1	233	packages/contracts/tsconfig.json	Onaylı aday
+AKTARILACAK	d88b998c4e145263a3fbe8eff0e7283078458111a9e3aac9321fc79160baa537	237	packages/contracts/vitest.config.ts	Onaylı aday
+AKTARILACAK	db925d6d346bf6580e5c0fd658dc70a3a7e9030979ce1677b482ff4dfbc5779a	682	packages/i18n/package.json	Onaylı aday
+AKTARILACAK	91c76e3653cd905e61f17ac9c6777185a15c75530cc8059c964f47ff16d4da77	1134	packages/i18n/src/catalogues/admin-shell.ts	Onaylı aday
+AKTARILACAK	02af07de91d81ad625e2c3f6eb44588b48d844b5e3b717106712e6e9df8e3db5	14682	packages/i18n/src/catalogues/storefront.ar.ts	Onaylı aday
+AKTARILACAK	e8a793a98724fce3e2c0889ab2be20741729d440c20d15e8566abfb1e8afe57a	10939	packages/i18n/src/catalogues/storefront.en.ts	Onaylı aday
+AKTARILACAK	a9f802e8e5e6c602979fc83021734a7eb86e1e0c30f086324bbf915f2982480e	11320	packages/i18n/src/catalogues/storefront.tr.ts	Onaylı aday
+AKTARILACAK	a5abe500b995ca637001a23c6dee4be59e86d419970ee2eaa5d491d6315b254c	625	packages/i18n/src/digits.ts	Onaylı aday
+AKTARILACAK	4b1a8bfe4457886d9481285ec419b5a00c446ae20123f910d0a19a86d936b93a	2493	packages/i18n/src/format.ts	Onaylı aday
+AKTARILACAK	95360acb6c747a99e28825d3e337c9178399a66fd124a1592d90bbecb39be701	836	packages/i18n/src/index.ts	Onaylı aday
+AKTARILACAK	cf66ef41ab5c5e1f6edfada9a65392df54a61938dc3b80baf3e18dde70ad6bf5	3057	packages/i18n/src/locales.ts	Onaylı aday
+AKTARILACAK	1c66aa823492a3899f6ebdf716c2da8d1b85be764fd940035c35615a9e6293d6	857	packages/i18n/src/search.ts	Onaylı aday
+AKTARILACAK	5d786a3f08962d29f4587e01ab5ffc7ddb58743570f76d05cea8455feadaf806	2849	packages/i18n/test/catalogues.test.ts	Onaylı aday
+AKTARILACAK	d936f1db813dc1ed124ea62a772dee18d70462275e3b818d5aa87e63a2610036	2144	packages/i18n/test/format.test.ts	Onaylı aday
+AKTARILACAK	ff98a4d7e2db5843b213672486b411aae12ef582dd9ff839414f8d7c64745860	2114	packages/i18n/test/locales.test.ts	Onaylı aday
+AKTARILACAK	032d50725289fc1cc35e9a1448cbfe3f3b9de7ef355f7454951974d5b2687445	1084	packages/i18n/test/normalize.test.ts	Onaylı aday
+AKTARILACAK	a77baad8941cdf652261d01d455679d43a78194c1a166c6ce628b25d929d7552	227	packages/i18n/tsconfig.json	Onaylı aday
+AKTARILACAK	94acd8602c214abe3c6e32860708609d6b6d96ee47d167ece3f452d4be5e845f	260	packages/i18n/vitest.config.ts	Onaylı aday
+AKTARILACAK	31a0f18da3f14822e639518c2e4812ce95a0302ed9221da263e3bb12f50222ef	633	packages/money/package.json	Onaylı aday
+AKTARILACAK	8be831f2919fb60f644553643337d0cc723991016c5b4d570b2368f21f3fb698	1983	packages/money/src/allocate.ts	Onaylı aday
+AKTARILACAK	ee31b3ad794941304c96e2cf30c64d1186e25fb60223005412f183beb393b885	939	packages/money/src/bps.ts	Onaylı aday
+AKTARILACAK	368207823a2469902da35446fe7112bdb5c81ccd9beb7750772f30611e46d409	3123	packages/money/src/codec.ts	Onaylı aday
+AKTARILACAK	661787a80ed52307f8941c0be3fd3891638bd4225acf5ebffa274f66e2bd54b6	5676	packages/money/src/convert.ts	Onaylı aday
+AKTARILACAK	893783ef4698f3321ecbbd2c7fe9baddb992df57b8e791d22663d531603ddce2	1270	packages/money/src/errors.ts	Onaylı aday
+AKTARILACAK	db993bd707f925beeb238e10a312019f071882077e93c84a04a915478fecdf93	2692	packages/money/src/format.ts	Onaylı aday
+AKTARILACAK	ed4ac4bc11dd8930f8c9eaca76fd0123d0fdd27cacf52489c6f4a257c16e81e6	1195	packages/money/src/index.ts	Onaylı aday
+AKTARILACAK	68316fa09b1f4e69f72d20de6f9a7b921f99cfa0b4492e0c1ebee646fe7c12f1	2095	packages/money/src/mapping.ts	Onaylı aday
+AKTARILACAK	eef0faeb495cc6c20ac7c57245428d871cf2a849dbc16ec9397d5146e17f4bb5	3012	packages/money/src/money.ts	Onaylı aday
+AKTARILACAK	07ab768d2f44a57e2c20692cd2ae80fc283fc51d3449b17135852017ae44ed6b	1344	packages/money/src/parse.ts	Onaylı aday
+AKTARILACAK	79e66734c2585a1edb4ed751ac59d923f5ed06334f6e3f7194723805a75ea215	2370	packages/money/src/version.ts	Onaylı aday
+AKTARILACAK	07149a1c7add9e00fa30d79bc2464fd95d15891cafd64794d1ab7d53133b53f9	4808	packages/money/test/bps-allocate.test.ts	Onaylı aday
+AKTARILACAK	dfc36a9a84bcb47a0b61aa58c49c32b3694340e616ecf831cbf4057b5f14372f	8846	packages/money/test/codec-parse-format.test.ts	Onaylı aday
+AKTARILACAK	843764d1478c039ddb5350a1c1f0f4ffce3e61ca48155b907120ed36e679939e	8141	packages/money/test/convert.test.ts	Onaylı aday
+AKTARILACAK	495885c2183351baf50cb76b2b97590757707691994c33f083c67fe7042a5ad2	426	packages/money/test/fixtures.ts	Onaylı aday
+AKTARILACAK	9a58ded48ef9c7f25395b9305c862307944d1879cd22dc805f72cf65edf8d4aa	4697	packages/money/test/lint-guards.test.ts	Onaylı aday
+AKTARILACAK	cc9738564caaf6348ce9f9072c48e0975fb7946b4bb054d97f2cea5b7d9a0444	5960	packages/money/test/mapping.test.ts	Onaylı aday
+AKTARILACAK	5aac3b81e9aa21872d81a04ed1d7a3a23f6045943e43c087e5cd60cdb1f687c0	4863	packages/money/test/money.test.ts	Onaylı aday
+AKTARILACAK	105ad6a7d18f47dad947487c798a0a98bf2c2fb1a03e0ec7a40dfd082c10867d	2597	packages/money/test/version.test.ts	Onaylı aday
+AKTARILACAK	a77baad8941cdf652261d01d455679d43a78194c1a166c6ce628b25d929d7552	227	packages/money/tsconfig.json	Onaylı aday
+AKTARILACAK	a23b2230f386210d53ceb4e2d8e3d435c12701252b013f1b721dd05b9a89163c	444	packages/money/vitest.config.ts	Onaylı aday
+AKTARILACAK	0f1ff520db3ec2640d93c5273168b796a3956c80d672ae82f24f778472262546	556	packages/ui/package.json	Onaylı aday
+AKTARILACAK	01317443a611f2230861ce22c16cff19f20f6e73fa05975f04a3b3180bd6c34c	2476	packages/ui/test/tokens.test.ts	Onaylı aday
+AKTARILACAK	eda45bf62f81a31da6e41a805f9729d4af370212b5f9c8ab7cfc635740435580	1399	packages/ui/tokens.css	Onaylı aday
+AKTARILACAK	f64c8ab2247b47bd463700dd595e7b7b75db09d15051cbd490c8c52c040bedf9	226	packages/ui/tsconfig.json	Onaylı aday
+AKTARILACAK	54242061219aec0281c9d5bc2896fe8fb348a95d3c53326a9237c54088bad1e8	146	packages/ui/vitest.config.ts	Onaylı aday
+AKTARILACAK	48c110ae40d3e08eccaee5e3de45b8d313f3a57eb45c6159bb21394be059a9e6	186888	pnpm-lock.yaml	Onaylı aday
+AKTARILACAK	08d75840c97ab0e72d1d9b5b84a17e47a2e06cb159a5fbec5ee0a6a56682dad7	40	pnpm-workspace.yaml	Onaylı aday
+AKTARILACAK	120d3a4c32be3e10cc17ed949e8732027d99296c2167a1f3017671c2f387fedb	139	prettier.config.mjs	Onaylı aday
+AKTARILACAK	b2cef431b30209258c16024dfaa1697c0926af4f6b22fa36326c5f3f1f27d603	5112	scripts/format-guard.mjs	Onaylı aday
+AKTARILACAK	382ffa1aab7a79b053a81698b3973c5413c4932a8afa2c6167097125c9fb18d3	19294	spikes/ssr/RESULT.md	Onaylı aday
+AKTARILACAK	29a4155bf21538bd72d9b59b858e3cb3df0fed2022f2606946ee80e6208f1c19	57347	verification/verify_v042.py	Onaylı aday
+AKTARILACAK	2665e3cba825b0c128af3f59315cb41a4b2de6c4496b5107d2add0d5f589b337	15061	verification/verify_v042_output.txt	Onaylı aday
