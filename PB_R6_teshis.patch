@@ -1,0 +1,619 @@
+diff -ruN a/apps/api/src/lib/codeLocation.ts b/apps/api/src/lib/codeLocation.ts
+--- a/apps/api/src/lib/codeLocation.ts	2026-12-24 06:55:44.629494335 +0000
++++ b/apps/api/src/lib/codeLocation.ts	1970-01-01 00:00:00.000000000 +0000
+@@ -1,76 +0,0 @@
+-// PB-R5: where in this application's own code an error was raised. The stack text is never written:
+-// only "file:line:column" for files that exist here, so text placed in a message cannot get through.
+-import { readdirSync, readFileSync } from "node:fs";
+-import { types } from "node:util";
+-import { fileURLToPath } from "node:url";
+-import { hasProxyInChain } from "./inspect.js";
+-
+-/** This application's source root: dist/ when built, src/ under test. */
+-const ROOT = fileURLToPath(new URL("../", import.meta.url));
+-const FILES = new Set(
+-  readdirSync(ROOT, { recursive: true, encoding: "utf8" }).filter((f) => /\.(js|ts)$/.test(f) && !f.endsWith(".d.ts")),
+-);
+-const lineCounts = new Map<string, number>();
+-const linesOf = (file: string): number => {
+-  let n = lineCounts.get(file);
+-  if (n === undefined) lineCounts.set(file, (n = readFileSync(ROOT + file, "utf8").split("\n").length));
+-  return n;
+-};
+-
+-// eslint-disable-next-line @typescript-eslint/unbound-method -- compared and called with .call only
+-const NATIVE_STACK = Object.getOwnPropertyDescriptor(new Error(), "stack")?.get;
+-const FRAME = /^ {4}at (?:[^\n]*\()?(?:file:\/\/)?(\/[^()\n]+):(\d{1,6}):(\d{1,4})\)?$/;
+-
+-/** A string reached through data properties only; `false` when reading it could run user code. */
+-function dataString(e: object, key: string): string | undefined | false {
+-  for (let p: object | null = e; p !== null; p = Object.getPrototypeOf(p) as object | null) {
+-    const d = Object.getOwnPropertyDescriptor(p, key);
+-    if (d === undefined) continue;
+-    if (!("value" in d)) return false;
+-    const value: unknown = d.value;
+-    return value === undefined || typeof value === "string" ? value : false;
+-  }
+-  return undefined;
+-}
+-
+-/** The stack text after its header, or undefined when it cannot be read without running user code. */
+-function frames(e: unknown): string | undefined {
+-  if (typeof e !== "object" || e === null || hasProxyInChain(e) || !types.isNativeError(e)) return undefined;
+-  const name = dataString(e, "name");
+-  const message = dataString(e, "message");
+-  if (name === false || message === false) return undefined;
+-  const d = Object.getOwnPropertyDescriptor(e, "stack");
+-  let stack: unknown;
+-  if (d !== undefined && "value" in d) stack = d.value;
+-  else if (d?.get !== undefined && d.get === NATIVE_STACK) stack = NATIVE_STACK.call(e) as unknown;
+-  if (typeof stack !== "string") return undefined;
+-  // The header is "name: message" and may itself contain lines that look like frames: skip past both.
+-  let from = 0;
+-  for (const part of [name, message]) {
+-    if (!part) continue;
+-    const at = stack.indexOf(part);
+-    if (at < 0) return undefined;
+-    from = Math.max(from, at + part.length);
+-  }
+-  return stack.slice(from);
+-}
+-
+-/** At most `max` locations, from the error or, failing that, from its cause. */
+-export function codeLocations(error: unknown, max: number, depth = 0): string[] {
+-  try {
+-    const found: string[] = [];
+-    for (const line of frames(error)?.split("\n") ?? []) {
+-      const match = FRAME.exec(line);
+-      if (match === null || found.length >= max) continue;
+-      const [, path, row, column] = match as unknown as [string, string, string, string];
+-      const file = path.startsWith(ROOT) ? path.slice(ROOT.length) : "";
+-      if (FILES.has(file) && Number(row) <= linesOf(file)) found.push(`${file}:${Number(row)}:${Number(column)}`);
+-    }
+-    if (found.length > 0 || depth >= 2 || typeof error !== "object" || error === null || hasProxyInChain(error))
+-      return found;
+-    const cause = Object.getOwnPropertyDescriptor(error, "cause")?.value as unknown;
+-    return cause === undefined ? found : codeLocations(cause, max, depth + 1);
+-  } catch {
+-    return [];
+-  }
+-}
+diff -ruN a/apps/api/src/lib/logMessages.ts b/apps/api/src/lib/logMessages.ts
+--- a/apps/api/src/lib/logMessages.ts	2026-12-24 06:55:44.629411305 +0000
++++ b/apps/api/src/lib/logMessages.ts	2026-12-24 06:55:44.633832959 +0000
+@@ -23,13 +23,3 @@
+   ["idle database connection error", { event: "database_connection_lost", operation: "database_pool" }],
+   ["database connection error while in use", { event: "database_connection_lost_in_use", operation: "database_pool" }],
+ ]);
+-
+-/** Errors nobody expected: these say where in the code they were raised, in production too (PB-R5). */
+-export const UNEXPECTED_ERRORS: ReadonlySet<string> = new Set([
+-  "unhandled error",
+-  "error after headers were sent",
+-  "server error",
+-  "error while closing the database pool",
+-  "uncaught exception",
+-  "unhandled rejection",
+-]);
+diff -ruN a/apps/api/src/lib/logger.ts b/apps/api/src/lib/logger.ts
+--- a/apps/api/src/lib/logger.ts	2026-12-24 06:55:44.629275730 +0000
++++ b/apps/api/src/lib/logger.ts	2026-12-24 06:55:44.633741932 +0000
+@@ -1,8 +1,7 @@
+ import { hostname } from "node:os";
+ import { pino, type DestinationStream, type Logger, type LevelWithSilent, type LoggerOptions } from "pino";
+ import { safeError, safeReq, safeRes, applyFieldPolicy } from "./serializers.js";
+-import { LOG_MESSAGES, REJECTED_MESSAGE, UNEXPECTED_ERRORS } from "./logMessages.js";
+-import { codeLocations } from "./codeLocation.js";
++import { LOG_MESSAGES, REJECTED_MESSAGE } from "./logMessages.js";
+ import { stdoutDestination } from "./logDestination.js";
+ 
+ /**
+@@ -47,26 +46,14 @@
+   return [{ ...fields, logRejected: rejected }, REJECTED_MESSAGE];
+ }
+ 
+-/**
+- * Adds what every line carries: event type and operation, and for an error its place in the code.
+- * Development shows up to five places; elsewhere only an unexpected error shows one (PB-R5).
+- */
+-function describeCall(args: unknown[], development: boolean): [Record<string, unknown>, string] {
++/** Adds what every line carries: event type and operation (PB-R5). err.stack is never read. */
++function describeCall(args: unknown[]): [Record<string, unknown>, string] {
+   const [fields, message] = checkedCall(args);
+-  const known = LOG_MESSAGES.get(message);
+-  const at =
+-    fields["err"] !== undefined && (development || UNEXPECTED_ERRORS.has(message))
+-      ? codeLocations(fields["err"], development ? 5 : 1)
+-      : [];
+-  return [{ ...fields, ...known, ...(at.length > 0 ? { errorLocation: at } : {}) }, message];
++  return [{ ...fields, ...LOG_MESSAGES.get(message) }, message];
+ }
+ 
+-/**
+- * `destination` defaults to stdout; tests pass one to inspect what would be written. Only
+- * `environment` "development" adds more diagnostic detail; anything else is treated as production.
+- */
+-export function createLogger(level: LevelWithSilent, destination?: DestinationStream, environment?: string): Logger {
+-  const development = environment === "development";
++/** `destination` defaults to stdout; tests pass one to inspect what would be written. */
++export function createLogger(level: LevelWithSilent, destination?: DestinationStream): Logger {
+   const options: LoggerOptions = {
+     level,
+     base: { pid: process.pid, hostname: hostname(), service: "api" },
+@@ -74,7 +61,7 @@
+     serializers,
+     hooks: {
+       logMethod(args: unknown[], method) {
+-        method.apply(this, describeCall(args, development));
++        method.apply(this, describeCall(args));
+       },
+     },
+   };
+diff -ruN a/apps/api/src/main.ts b/apps/api/src/main.ts
+--- a/apps/api/src/main.ts	2026-12-24 06:55:44.629236258 +0000
++++ b/apps/api/src/main.ts	2026-12-24 06:55:44.633933432 +0000
+@@ -23,7 +23,7 @@
+ }
+ 
+ const env = readEnv();
+-const logger = createLogger(env.LOG_LEVEL, undefined, env.NODE_ENV);
++const logger = createLogger(env.LOG_LEVEL);
+ /** Exit that waits at most a second for the last log lines, whatever the log reader does. */
+ const exitNow = (code: number): void => void flushLogs(1_000).finally(() => process.exit(code));
+ 
+diff -ruN a/apps/api/test/log-diagnostics.test.ts b/apps/api/test/log-diagnostics.test.ts
+--- a/apps/api/test/log-diagnostics.test.ts	2026-12-24 06:55:44.632069180 +0000
++++ b/apps/api/test/log-diagnostics.test.ts	2026-12-24 06:55:44.636302703 +0000
+@@ -5,16 +5,14 @@
+ import { describe, expect, it } from "vitest";
+ import { requestLogging } from "../src/app.js";
+ import { createDatabase } from "../src/db/client.js";
+-import { codeLocations } from "../src/lib/codeLocation.js";
+ import { createLogger } from "../src/lib/logger.js";
+ import { LOG_MESSAGES } from "../src/lib/logMessages.js";
+ import { errorHandler } from "../src/middleware/errorHandler.js";
+ import { requestId } from "../src/middleware/requestId.js";
+ 
+ const S = "SENTINEL";
+-const PLACE = /^(lib|db|middleware|config)\/[A-Za-z]+\.ts:\d+:\d+$|^(app|main)\.ts:\d+:\d+$/;
+ 
+-function capture(environment?: string) {
++function capture() {
+   let out = "";
+   const stream = new Writable({
+     write(chunk: Buffer, _encoding, done) {
+@@ -27,7 +25,7 @@
+       .split("\n")
+       .filter(Boolean)
+       .map((l) => JSON.parse(l) as Record<string, unknown>);
+-  return { logger: createLogger("info", stream, environment), lines, text: () => out };
++  return { logger: createLogger("info", stream), lines, text: () => out };
+ }
+ 
+ /** A real failure raised through this application's own code (src/db/client.ts). */
+@@ -59,99 +57,37 @@
+     }
+   });
+ 
+-  it.each([undefined, "production", "test", "development"])(
+-    "an unexpected error: event, service, operation, class, code, request id, place (%s)",
+-    async (environment) => {
+-      const { logger, lines, text } = capture(environment);
+-      const res = await request(app(logger, databaseError))
+-        .post(`/t?q=${S}_query`)
+-        .set("Authorization", `Bearer ${S}_token`)
+-        .set("Cookie", `c=${S}_cookie`)
+-        .send({ password: `${S}_password`, phone: `${S}_phone` });
+-      const line = lines().find((l) => l["msg"] === "unhandled error") as Record<string, unknown>;
+-      expect(line).toMatchObject({
+-        service: "api",
+-        event: "unhandled_error",
+-        operation: "http_request",
+-        route: "unmatched",
+-        requestId: res.headers["x-request-id"],
+-        err: { type: "Error", errCode: "ECONNREFUSED", syscall: "connect" },
+-      });
+-      const places = line["errorLocation"] as string[];
+-      expect(places.length).toBeGreaterThan(0);
+-      expect(places.length).toBeLessThanOrEqual(environment === "development" ? 5 : 1);
+-      for (const place of places) expect(place).toMatch(PLACE);
+-      expect(text()).not.toContain(S);
+-      expect(text()).not.toContain("127.0.0.1:1");
+-      expect(text()).not.toContain('"stack"');
+-      expect(text()).not.toContain("/home/");
+-      // the caller gets no internal detail, in any environment
+-      expect(res.status).toBe(500);
+-      expect(res.text).not.toMatch(/\.ts|at |ECONNREFUSED|SENTINEL|stack/);
+-    },
+-  );
+-
+-  it("an expected failure shows its place in development only", async () => {
+-    const err = await databaseError();
+-    for (const [environment, expected] of [
+-      ["production", false],
+-      ["development", true],
+-    ] as const) {
+-      const { logger, lines } = capture(environment);
+-      logger.warn({ err }, "readiness check failed");
+-      expect(lines()[0]?.["event"]).toBe("readiness_check_failed");
+-      expect(lines()[0]?.["errorLocation"] !== undefined).toBe(expected);
+-    }
++  it("an unexpected error: event, service, operation, class, code, request id; no place, no stack", async () => {
++    const { logger, lines, text } = capture();
++    const res = await request(app(logger, databaseError))
++      .post(`/t?q=${S}_query`)
++      .set("Authorization", `Bearer ${S}_token`)
++      .set("Cookie", `c=${S}_cookie`)
++      .send({ password: `${S}_password`, phone: `${S}_phone` });
++    const line = lines().find((l) => l["msg"] === "unhandled error") as Record<string, unknown>;
++    expect(line).toMatchObject({
++      service: "api",
++      event: "unhandled_error",
++      operation: "http_request",
++      route: "unmatched",
++      requestId: res.headers["x-request-id"],
++      err: { type: "Error", errCode: "ECONNREFUSED", syscall: "connect" },
++    });
++    expect(line).not.toHaveProperty("errorLocation");
++    expect(text()).not.toContain(S);
++    expect(text()).not.toContain("127.0.0.1:1");
++    expect(text()).not.toContain('"stack"');
++    expect(text()).not.toContain("/home/");
++    // the caller gets no internal detail
++    expect(res.status).toBe(500);
++    expect(res.text).not.toMatch(/\.ts|at |ECONNREFUSED|SENTINEL|stack/);
+   });
+ 
+-  it("a caller cannot set the event, the operation, the service or the place", () => {
+-    const { logger, lines, text } = capture("development");
++  it("a caller cannot set the event, the operation, the service or a place", () => {
++    const { logger, lines, text } = capture();
+     logger.info({ event: S, operation: S, service: S, errorLocation: [S] }, "api listening");
+     logger.child({ service: S, event: S }).info({}, "api listening");
+     expect(text()).not.toContain(S);
+     for (const line of lines()) expect(line).toMatchObject({ service: "api", event: "server_listening" });
+   });
+ });
+-
+-describe("code location: only places that exist in this application", () => {
+-  const forged = (stack: string, message = "m") => Object.assign(new Error(message), { stack });
+-
+-  it("drops frames of other files, unknown files and impossible line numbers", () => {
+-    const here = new URL("../src/", import.meta.url).pathname;
+-    const stack = [
+-      "Error: m",
+-      `    at f (/etc/${S}.ts:1:1)`,
+-      `    at f (${here}${S}.ts:1:1)`,
+-      `    at f (${here}app.ts:963000:1)`,
+-      `    at ${S} (${here}app.ts:3:7)`,
+-    ].join("\n");
+-    expect(codeLocations(forged(stack), 5)).toEqual(["app.ts:3:7"]);
+-  });
+-
+-  it("ignores frame-like lines inside the message", () => {
+-    const here = new URL("../src/", import.meta.url).pathname;
+-    const message = `${S}\n    at x (${here}app.ts:1:1)`;
+-    const err = new Error(message);
+-    expect(codeLocations(err, 5)).toEqual([]);
+-  });
+-
+-  it("gives nothing when the header cannot be separated from the frames", () => {
+-    const here = new URL("../src/", import.meta.url).pathname;
+-    expect(codeLocations(forged(`Error: other\n    at ${here}app.ts:3:7`, "changed"), 5)).toEqual([]);
+-  });
+-
+-  it("runs no user code", () => {
+-    let calls = 0;
+-    const user = () => {
+-      calls++;
+-      return S;
+-    };
+-    const getter = (key: string) => Object.defineProperty(new Error("m"), key, { get: user });
+-    const coercible = Object.assign(new Error("m"), { message: { toString: user } as unknown as string });
+-    const trap = new Proxy(new Error("m"), { get: user, getOwnPropertyDescriptor: () => (calls++, undefined) });
+-    for (const err of [getter("stack"), getter("message"), getter("name"), coercible, trap, "text", null]) {
+-      expect(codeLocations(err, 5)).toEqual([]);
+-    }
+-    expect(calls).toBe(0);
+-  });
+-});
+diff -ruN a/apps/api/test/log-no-stack.test.ts b/apps/api/test/log-no-stack.test.ts
+--- a/apps/api/test/log-no-stack.test.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/api/test/log-no-stack.test.ts	2026-12-24 06:55:44.636275500 +0000
+@@ -0,0 +1,86 @@
++// Owner decision: err.stack is never read, by any path that logs an error.
++import express from "express";
++import { Writable } from "node:stream";
++import request from "supertest";
++import { afterEach, describe, expect, it } from "vitest";
++import { requestLogging } from "../src/app.js";
++import { createLogger } from "../src/lib/logger.js";
++import { LOG_MESSAGES } from "../src/lib/logMessages.js";
++import { errorHandler } from "../src/middleware/errorHandler.js";
++import { requestId } from "../src/middleware/requestId.js";
++
++const original = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace");
++afterEach(() => {
++  if (original) Object.defineProperty(Error, "prepareStackTrace", original);
++  else delete (Error as { prepareStackTrace?: unknown }).prepareStackTrace;
++});
++
++/** V8 formats a stack on first access only, so this counts every read of a native error's stack. */
++function watchStacks(): { reads: () => number } {
++  let reads = 0;
++  Error.prepareStackTrace = () => {
++    reads++;
++    return "STACK_SENTINEL";
++  };
++  return { reads: () => reads };
++}
++
++function capture() {
++  let out = "";
++  const stream = new Writable({
++    write(chunk: Buffer, _encoding, done) {
++      out += chunk.toString("utf8");
++      done();
++    },
++  });
++  const lines = () =>
++    out
++      .split("\n")
++      .filter(Boolean)
++      .map((l) => JSON.parse(l) as Record<string, unknown>);
++  return { logger: createLogger("info", stream), lines, text: () => out };
++}
++
++describe("err.stack is never read", () => {
++  it("the watch itself sees a read", () => {
++    const watch = watchStacks();
++    void new Error("m").stack;
++    expect(watch.reads()).toBe(1);
++  });
++
++  it("by any listed message carrying an error, at any level", () => {
++    const watch = watchStacks();
++    const { logger, lines, text } = capture();
++    for (const message of LOG_MESSAGES.keys()) {
++      const err = new Error("m", { cause: new TypeError("c") });
++      logger.fatal({ err }, message);
++      logger.warn({ err }, message);
++    }
++    logger.info({ err: new Error("m") }, "not a listed message");
++    expect(lines().length).toBeGreaterThan(LOG_MESSAGES.size);
++    expect(watch.reads()).toBe(0);
++    expect(text()).not.toContain("STACK_SENTINEL");
++    expect(text()).not.toContain("errorLocation");
++  });
++
++  it("by an unexpected error in a request; class, event, operation and request id remain", async () => {
++    const { logger, lines, text } = capture();
++    const app = express();
++    app.use(requestId, requestLogging(logger));
++    app.get("/t", () => {
++      throw new TypeError("m");
++    });
++    app.use(errorHandler(logger));
++    const watch = watchStacks();
++    const res = await request(app).get("/t");
++    const line = lines().find((l) => l["msg"] === "unhandled error");
++    expect(line).toMatchObject({
++      event: "unhandled_error",
++      operation: "http_request",
++      requestId: res.headers["x-request-id"],
++      err: { type: "TypeError" },
++    });
++    expect(watch.reads()).toBe(0);
++    expect(text()).not.toContain("errorLocation");
++  });
++});
+diff -ruN a/docs/RISK_REGISTER.md b/docs/RISK_REGISTER.md
+--- a/docs/RISK_REGISTER.md	2026-12-24 06:55:44.637878120 +0000
++++ b/docs/RISK_REGISTER.md	2026-12-24 06:55:44.639317288 +0000
+@@ -111,14 +111,18 @@
+   fatal error (the previous build waited and kept them); after a broken pipe lost lines are not counted;
+   SIGKILL loses pending lines unreported; 8 MiB of pending lines cost about 150 MB of memory; Docker's
+   default 10 s stop grace is shorter than the 11 s bound; not tested on a real hosting log driver.
+-- **PB-R5 — PARTIALLY CLOSED.** Lines now carry service, event, operation, request id and, for
+-  unexpected errors, one source location (five in development). No marker value reached the output in
+-  the tests run. Open: no error message text; no human security review; `DEBUG` still writes request
++- **PB-R5 — PARTIALLY CLOSED.** Lines now carry service, event, operation and request id. The source
++  location was removed on 2026-12-24 by owner decision: err.stack is not read. No marker value reached
++  the output in the tests run. Open: no error message text; no human security review; `DEBUG` still writes request
+   values to stderr.
+-- **PB-R6 — PARTIALLY CLOSED; performance measured, owner acceptance pending.** A first repeat run
+-  stopped at 43 of 60 and is not used. The rerun with the owner's approval (only the measurement port
++- **PB-R6 — PARTIALLY CLOSED.** The rerun with the owner's approval (only the measurement port
+   changed) completed 60/60 cell runs and 6/6 memory runs, and all four thresholds passed: p95 at
+   200 req/s -0.18 ms; saturation +6.5 % (noisy: run-to-run spread is far wider than the 10 % margin);
+   event-loop p99 -0.06 ms; RSS growth 0.13-0.60 %. Two memory runs of the old build had one
+-  ECONNRESET each. Still open: under saturation the new build had higher p95 and event-loop p99 (no
+-  threshold; cause not measured); one machine only, not a real hosting environment.
++  ECONNRESET each. Diagnosis on 2026-12-24 (`docs/reports/PB_RISK_R6_DIAGNOSIS_REPORT.md`): the higher
++  saturation p95 and event-loop p99 repeated (+6.5 to +8.4 ms); it nearly disappears with logging off,
++  and making only the old build's log writes synchronous reproduces most of it. The old build deferred
++  most log writes and grew to 1.1-1.2 GB. One written prediction failed, so the cause is not proven.
++  The four thresholds were not measured again after the stack-reading removal. One machine only.
++- **Not approved (owner, 2026-12-24):** the PB-R4 log-loss policy. A 15 s stop grace is a proposal only;
++  no deployment environment is chosen.
+diff -ruN a/docs/reports/PB_RISK_R6_DIAGNOSIS_REPORT.md b/docs/reports/PB_RISK_R6_DIAGNOSIS_REPORT.md
+--- a/docs/reports/PB_RISK_R6_DIAGNOSIS_REPORT.md	1970-01-01 00:00:00.000000000 +0000
++++ b/docs/reports/PB_RISK_R6_DIAGNOSIS_REPORT.md	2026-12-24 06:55:44.640997877 +0000
+@@ -0,0 +1,177 @@
++# PB-R6 teşhisi ve `err.stack` okumasının kaldırılması (2026-12-24)
++
++İnsan incelemesi bekliyor. Commit, push, merge, deploy ve M3 yapılmadı. Yeni bağımlılık yok. Manifest değişmedi. D-39 dosyalarından yalnız `RISK_REGISTER.md` içindeki kendi bölümüm güncellendi.
++
++## 1. Özet
++
++| Konu | Durum |
++|---|---|
++| Dört performans eşiği | Geçti (ölçülen B1 derlemesi için). Güncel kod (B2) eşiklerle **yeniden ölçülmedi** |
++| sat50/sat200 altında p95 ve olay döngüsü p99 artışı | Tekrarlandı. Log yazımının ertelenmesiyle ilişkili olduğuna dair güçlü deney var; **iç mekanizma kanıtlanmadı** |
++| PB-R6 | **Kapatılmadı** (kısmen kapalı) |
++| `err.stack` okuması | Kaldırıldı; kaynak konumu alanı da kaldırıldı |
++| PB-R4 log kaybı politikası | **Onaylanmadı**; riskler açık (§5) |
++
++## 2. Korunan dört eşik sonucu
++
++Kaynak: `PB_RISK_R4_R5_FINAL_REPORT.md` §9. A = A0–A5 öncesi kaynak, B1 = o sırada ölçülen son kaynak.
++
++| Eşik | A | B1 | Karar |
++|---|---|---|---|
++| p95, 200/sn | 3,58 ms | 3,40 ms | GEÇTİ |
++| Doygunluk | 4053 istek/sn | 4317 istek/sn (+%6,5) | GEÇTİ (gürültülü; A sat50 tekrarları 2736–4712) |
++| Olay döngüsü p99, 200/sn | 11,60 ms | 11,54 ms | GEÇTİ |
++| RSS artışı (B) | | %0,13 / 0,60 / 0,31 | GEÇTİ |
++
++Bu sonuçlar B1 içindir. `err.stack` kaldırıldıktan sonraki kod (B2) bu dört eşikle ölçülmedi.
++
++## 3. Teşhis
++
++### 3.1 Yöntem
++
++Yöntem koşulardan önce yazıldı (`ev/METHOD_diag.md`, hash ile donduruldu). Dondurulmuş A/B klasörüne dokunulmadı; kopyalar kullanıldı. Aynı makine, çekirdek ataması, yük üreteci, istek karışımı, veritabanı, 15 sn ısınma, 60 sn pencere. Tüm varyantlara aynı ek sayaçlar kondu (iş parçacığı CPU'su, `/proc` G/Ç, GC, olay döngüsü doluluğu, penceredeki ve sonrasındaki log baytı). Bu yüzden buradaki sayılar PB ölçümünün sayılarıyla birebir karşılaştırılmamalı.
++
++| Varyant | Anlamı |
++|---|---|
++| A | A0–A5 öncesi özgün kaynak |
++| Async | A; **tek satır** fark: log senkron yazılıyor |
++| B0 | A0–A5 sürümü (R4/R5 öncesi) |
++| B1 | Eşiklerle ölçülen sürüm |
++| B2 | Güncel kod (stack okuması yok) |
++| Asil, B1sil | A ve B1, `LOG_LEVEL=silent` |
++
++70/70 koşu (7 varyant × 2 hücre × 5 tekrar, sıra döndürülmüş). Hatalı/beklenmeyen/yarım istek 0, sunucu çıkışı 0. Kapsayıcı 04:51:17 UTC'de yeniden başlamıştı; ilk teşhis koşusu 05:00:52'de başladı ve koşular boyunca yeniden başlama olmadı.
++
++### 3.2 Sonuçlar (5 tekrarın medyanı)
++
++**sat50**
++
++| Ölçüm | A | Async | B0 | B1 | B2 | Asil | B1sil |
++|---|---|---|---|---|---|---|---|
++| istek/sn | 3655 | 3890 | 4039 | 3741 | 3600 | 4416 | 4559 |
++| p50 (ms) | 11,17 | 9,30 | 9,66 | 10,19 | 9,91 | 7,94 | 7,42 |
++| p95 (ms) | 23,93 | 29,06 | 27,26 | 30,01 | 32,16 | 27,45 | 27,51 |
++| olay döngüsü p99 (ms) | 27,43 | 33,34 | 32,41 | 35,09 | 37,19 | 31,82 | 31,64 |
++| penceredeki log (MB) | 86 | 356 | 58 | 83 | 79 | 0 | 0 |
++| pencereden sonra yazılan (MB) | 297 | 0 | 0 | 0 | 0 | 0 | 0 |
++| koşu sonu RSS (MB) | 1140 | 167 | 178 | 171 | 171 | 160 | 172 |
++
++**sat200**
++
++| Ölçüm | A | Async | B0 | B1 | B2 | Asil | B1sil |
++|---|---|---|---|---|---|---|---|
++| istek/sn | 4089 | 3663 | 3716 | 3823 | 3802 | 4377 | 5040 |
++| p50 (ms) | 8,70 | 9,98 | 9,93 | 9,52 | 10,12 | 8,16 | 6,08 |
++| p95 (ms) | 23,61 | 31,15 | 31,31 | 31,58 | 32,31 | 28,64 | 27,38 |
++| olay döngüsü p99 (ms) | 28,38 | 35,95 | 35,68 | 35,45 | 37,49 | 34,50 | 31,69 |
++| penceredeki log (MB) | 95 | 335 | 54 | 84 | 84 | 0 | 0 |
++| pencereden sonra yazılan (MB) | 340 | 0,5 | 0,1 | 0,1 | 0,1 | 0 | 0 |
++| koşu sonu RSS (MB) | 1218 | 175 | 187 | 181 | 181 | 173 | 182 |
++
++**Eşleştirilmiş farklar** (aynı tekrar numarası; "n/5" = ilkinin yüksek olduğu tekrar sayısı, sonra medyan fark, ms)
++
++| Karşılaştırma | sat50 p95 | sat50 olay döngüsü | sat200 p95 | sat200 olay döngüsü |
++|---|---|---|---|---|
++| B1 − A | 5/5, +7,5 | 5/5, +8,4 | 5/5, +6,5 | 5/5, +6,9 |
++| Async − A | 5/5, +5,1 | 5/5, +4,9 | 5/5, +8,9 | 5/5, +8,8 |
++| B1sil − Asil | 3/5, +0,1 | 2/5, −0,2 | 3/5, +1,4 | 3/5, +1,7 |
++| B1 − B0 | 5/5, +2,9 | 5/5, +3,8 | 2/5, −0,5 | 3/5, +0,5 |
++| B1 − Async | 3/5, +3,3 | 4/5, +3,2 | 1/5, −2,3 | 1/5, −1,7 |
++| B2 − B1 | 3/5, +2,3 | 3/5, +2,2 | 5/5, +0,6 | 4/5, +1,9 |
++
++### 3.3 Önceden yazılmış tahminler
++
++| Tahmin | Sonuç |
++|---|---|
++| P1: A logunun yarısından azını pencere içinde yazar; B1/B2 tamamını | **Tuttu** (A %22; B1/B2 %100) |
++| P2: Async'in p95 ve olay döngüsü p99'u en az B1 kadar yüksek | **Tutmadı**: sat50'de Async daha düşük (5 tekrarın 2'sinde ve 1'inde yüksek). sat200'de eşleştirilmiş olarak 4/5 yüksek, medyanlar hemen hemen eşit |
++| P3: Asil ve B1sil, A ve B1'e göre çok daha az farklı | **Tuttu** |
++
++Yönteme yazdığım kurala göre: bir tahmin tutmadığı için **neden bulunmuş sayılmıyor**.
++
++### 3.4 Ne gösterildi, ne gösterilmedi
++
++Gösterilen:
++- Fark gerçek ve tekrarlanabilir (B1 − A: 20 eşleştirilmiş karşılaştırmanın 20'sinde B1 yüksek).
++- Loglama kapatılınca fark büyük ölçüde kayboluyor.
++- A'da yalnız log yazımını senkron yapmak (tek satır) p95 ve olay döngüsü p99'u B sürümlerinin düzeyine çıkarıyor. Bu, tahmin olarak önceden yazılmamıştı (yazdığım P2, Async'i B1 ile karşılaştırıyordu); varyantın kendisi önceden planlanmıştı.
++- A, istek başına yaklaşık 1,5 KB log üretiyor (B1: 368 bayt), tam yükte yazamadığı kısmı bellekte biriktiriyor: pencereden sonra 297–340 MB yazılıyor, RSS 1,1–1,2 GB'a çıkıyor. Yani A'nın düşük p95'i kısmen işi ertelemekten geliyor olabilir ve süreç öldürülürse bu satırlar kaybolur.
++
++Gösterilmeyen:
++- Olay döngüsünde tek tek turların neden uzadığı. CPU profilinde log yazımının payı küçük ve A ile Async arasında neredeyse aynı (§4).
++- "Az bayt yazmak" tek başına açıklamıyor: B0 pencere içinde A'dan **az** bayt yazıyor (58'e karşı 86 MB), her şeyi zamanında yazıyor, yine de p95'i A'dan yüksek (sat50'de +4,5 ms, sat200'de +7,0 ms).
++- sat50'de B1, B0'dan 5/5 yüksek (+2,9 ms); sat200'de bu yok. R4/R5 değişikliklerinin sat50'de küçük bir ek maliyeti olabilir; ayrıca incelenmedi.
++- Log kapatmak A'nın p95'ini düşürmüyor, yükseltiyor (sat50: 23,9 → 27,5 ms; sat200: 23,6 → 28,6 ms). Yani A'nın düşük p95'i "A loglamada daha az iş yapıyor" diye de okunamaz; yazımın biriktirilmesi turların ritmini değiştiriyor olabilir, bunu ölçmedim.
++- A'nın p50'si sat50'de daha **yüksek** (11,2'ye karşı 10,2 ms): A her ölçüde daha hızlı değil; gecikme dağılımı farklı.
++- B2 − B1 farkı küçük. Stack kaldırma yalnız hata yolunu değiştirir, yük isteklerinde bir neden görmüyorum; fakat bunu ayrıca kanıtlamadım.
++
++## 4. CPU, log yazma maliyeti ve olay döngüsü yükü (ayrı ayrı)
++
++**Olay döngüsü yükü:** doluluk tüm varyantlarda, log kapalı olanlar dahil, 1,00; sunucu CPU'su 0,99–1,00 çekirdek. Doygunluk testinde sunucu tanım gereği tam dolu, bu yüzden doluluk oranı varyantları ayırmıyor. p95 burada büyük ölçüde kuyrukta bekleme.
++
++**İstek başına CPU (µs, medyan)**
++
++| Hücre | A | Asil | B1 | B1sil |
++|---|---|---|---|---|
++| sat50 | 273 | 225 | 266 | 219 |
++| sat200 | 244 | 228 | 261 | 198 |
++
++Açık–kapalı farkı loglamanın kaba maliyeti: A 16–48 µs, B1 47–63 µs. Uyarı: CPU hep dolu olduğundan bu sayı iş hacminin tersine çok yakındır; bağımsız bir ölçüm sayılmamalı ve gürültülüdür.
++
++**CPU profili** (ayrı koşular; 16/16, hata 0; her profilden pencerenin içindeki 18.–72. saniyeler; 2 tekrar, yüzde)
++
++| sat50 kategorisi | A | Async | B1 | B2 |
++|---|---|---|---|---|
++| express ve HTTP yanıtı | 35,5 / 35,5 | 38,0 / 36,2 | 37,3 / 36,2 | 38,5 / 36,8 |
++| log hazırlama | 20,2 / 20,3 | 20,3 / 20,3 | 19,0 / 18,8 | 19,3 / 18,9 |
++| log yazma | 4,3 / 3,5 | 4,0 / 3,9 | 2,7 / 2,7 | 2,8 / 2,8 |
++| GC | 16,5 / 16,9 | 13,2 / 14,9 | 15,2 / 16,2 | 13,8 / 16,0 |
++| veritabanı | 4,8 / 4,7 | 4,7 / 5,0 | 5,2 / 5,3 | 5,0 / 5,0 |
++
++| sat200 kategorisi | A | Async | B1 | B2 |
++|---|---|---|---|---|
++| express ve HTTP yanıtı | 37,0 / 35,6 | 37,6 / 37,0 | 38,3 / 37,2 | 38,1 / 37,1 |
++| log hazırlama | 20,3 / 20,3 | 20,5 / 20,6 | 18,9 / 19,5 | 18,6 / 19,3 |
++| log yazma | 3,9 / 4,3 | 4,0 / 3,6 | 2,5 / 2,9 | 2,6 / 2,8 |
++| GC | 15,7 / 16,7 | 13,1 / 15,2 | 14,0 / 14,9 | 14,8 / 16,0 |
++| veritabanı | 4,2 / 4,4 | 4,4 / 4,5 | 4,9 / 4,6 | 4,8 / 4,7 |
++
++Loglama (hazırlama + yazma) CPU'nun yaklaşık %21–25'i. B1, A'dan daha fazla CPU payı harcamıyor; dolayısıyla p95 farkı "yeni log kodu daha çok CPU yakıyor" ile açıklanmıyor.
++
++Sınırlar ve sapmalar:
++- Yöntem profilleri yalnız sat50 için planlamıştı; sürücü sat200'ü de koşturdu (fazladan veri).
++- Kategori eşlemesini sonuçları gördükten sonra düzelttim: ilk dökümde uygulamanın bazı log dosyaları "uygulama kodu" sayılmıştı.
++- Profil açıkken gecikme değerleri kullanılmadı. Senkron olmayan yazımın libuv iş parçacığındaki kısmı ana iş parçacığı profilinde görünmez.
++
++## 5. PB-R4: açık riskler (politika onaylanmadı)
++
++| Risk | Durum |
++|---|---|
++| 8 MiB bekleyen log sınırı yaklaşık 150 MB ek RSS'e mal oluyor | Açık |
++| Okuyucu koparsa (EPIPE) kaybolan satırlar **sayılmıyor** | Açık |
++| SIGKILL'de bekleyen satırlar bildirilmeden kayboluyor | Açık |
++| Docker varsayılan 10 sn durdurma süresi < uygulamanın 11 sn sınırı | Açık çelişki |
++| Kapanışta yaklaşık 11 sn'den, ölümcül hatada 5 sn'den fazla geride kalan okuyucuda satır kaybı | Açık |
++| Gerçek barındırma log sürücüsünde test yok | Açık |
++
++15 sn'lik durdurma süresi yalnız bir öneridir: **uygulanmadı, onaylanmadı**. Dağıtım ortamı henüz seçilmedi.
++
++## 6. `err.stack` okumasının kaldırılması
++
++- `apps/api/src/lib/codeLocation.ts` silindi (eski derleme çıktısı `dist/lib/codeLocation.*` da).
++- Log satırlarından `errorLocation` alanı kaldırıldı. Stack okumadan güvenli biçimde konum üretecek bir yol kullanmadım. `createLogger` artık ortam parametresi almıyor.
++- Korunan alanlar: hata sınıfı, kod, `event`, `operation`, `requestId`.
++- Yeni test `apps/api/test/log-no-stack.test.ts` (3 test): `Error.prepareStackTrace` üzerinden stack okumasını izler. Kaldırmadan önce 2 test başarısız oldu (mesaj yolunda 12, istek yolunda 1 okuma); sonra 0 okuma.
++- **Silinen testler:** kaldırılan özelliğe ait testleri `log-diagnostics.test.ts` içinden çıkardım (net −8 test). Bunlardan 4'lü parametreli test, "konum yok" diye doğrulayan ve aynı güvenlik denetimlerini yapan tek testle değiştirildi.
++- `pnpm verify`: çıkış 0; API 223/223 (20 dosya), web 615, Playwright 123 geçti + 25 atlandı.
++- Bedeli: beklenmeyen bir hatada artık logdan kaynak satırı bulunamaz; yalnız sınıf, kod, operation ve requestId ile aranır.
++
++`PB_RISK_R4_R5_FINAL_REPORT.md` §10'daki `errorLocation` anlatımı artık geçersizdir.
++
++## 7. Karar gerektirenler
++
++1. PB-R6: bu teşhisle kalan belirsizliği (mekanizma kanıtlanmadı) kabul ediyor musunuz, yoksa daha ileri bir inceleme mi istiyorsunuz (ör. olay döngüsü tur süresinin ve GC duraklamalarının zaman çizelgesi)?
++2. Güncel kod (B2) için dört eşik yeniden ölçülsün mü?
++3. PB-R4 log kaybı politikası ve durdurma süresi: dağıtım ortamı seçildiğinde.
++
++Onayınız olmadan başka adım atmayacağım.
