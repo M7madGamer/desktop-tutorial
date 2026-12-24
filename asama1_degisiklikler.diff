@@ -1,0 +1,228 @@
+--- /tmp/claude-0/s/073357104978/scratchpad/r13/before/filter-focus.spec.ts	2026-12-24 12:39:38.955226728 +0000
++++ apps/web/e2e/filter-focus.spec.ts	2026-12-24 12:40:00.506917504 +0000
+@@ -50,7 +50,7 @@
+ }
+ 
+ type Replacement = { focused: boolean; ring: boolean };
+-type Removal = { label: string | null; ring: boolean };
++type Removal = { id: string | null; label: string | null; ring: boolean };
+ type Watched = Window & { atReplacement?: Replacement; atRemoval?: Removal };
+ 
+ /**
+@@ -80,9 +80,10 @@
+ }
+ 
+ /**
+- * Removing a filter chip takes the focused chip off the page while the other chip stays (same node).
+- * Records which element has focus at the moment the OLD chip leaves, so a focus that falls to <body>
+- * in between, however briefly, is seen. Call it before the action that removes the chip.
++ * Removing a filter takes the focused chip or link off the page while its focus target (the other chip
++ * or a toolbar control) stays the same node. Records which element has focus at the moment the OLD
++ * element leaves, so a focus that falls to <body>
++ * in between, however briefly, is seen. Call it before the action that removes it.
+  */
+ async function watchRemoval(chip: Locator) {
+   await chip.evaluate((old) => {
+@@ -91,6 +92,7 @@
+       observer.disconnect();
+       const now = document.activeElement;
+       (window as Watched).atRemoval = {
++        id: now?.getAttribute("data-testid") ?? null,
+         label: now?.getAttribute("aria-label") ?? null,
+         ring: now?.matches(":focus-visible") ?? false,
+       };
+@@ -99,7 +101,7 @@
+   });
+ }
+ 
+-/** What watchRemoval saw, once the old chip has gone. */
++/** What watchRemoval saw, once the old element has gone. */
+ async function atRemoval(page: Page) {
+   await page.waitForFunction(() => (window as Watched).atRemoval !== undefined);
+   return page.evaluate(() => (window as Watched).atRemoval);
+@@ -125,8 +127,10 @@
+     await open(page, CATEGORY);
+     await keyboardFocus(page, "#side-price-min");
+     await page.keyboard.type("1,200,000");
++    await watchReplacement(page, "#side-price-min");
+     await page.keyboard.press("Enter");
+     await expect(page).toHaveURL(/\?min=1200000$/);
++    expect(await atReplacement(page)).toEqual({ focused: true, ring: true });
+     await expect(page.locator("#side-price-min")).toBeFocused();
+     await expect(page.locator("#side-price-min")).toHaveValue("1200000");
+     expect(await focused(page)).toEqual({ id: "side-price-min", ring: true, hidden: false });
+@@ -151,8 +155,10 @@
+     await page.locator("#side-price-min").fill("1200000");
+     await page.locator("#side-apply-price").scrollIntoViewIfNeeded();
+     const y = await scrollY(page);
++    await watchReplacement(page, "#side-apply-price");
+     await page.locator("#side-apply-price").click();
+     await expect(page).toHaveURL(/\?min=1200000$/);
++    expect(await atReplacement(page)).toEqual({ focused: true, ring: false });
+     await expect(page.locator("#side-apply-price")).toBeFocused();
+     expect((await focused(page)).ring).toBe(false);
+     expect(await scrollY(page)).toBe(y);
+@@ -161,8 +167,10 @@
+   test("a store checkbox keeps focus (Space), showing the applied state", async ({ page }) => {
+     await open(page, CATEGORY);
+     await keyboardFocus(page, `#side-store-${STORE}`);
++    await watchReplacement(page, `#side-store-${STORE}`);
+     await page.keyboard.press("Space");
+     await expect(page).toHaveURL(new RegExp(`\\?store=${STORE}$`));
++    expect(await atReplacement(page)).toEqual({ focused: true, ring: true });
+     await expect(page.locator(`#side-store-${STORE}`)).toBeFocused();
+     await expect(page.locator(`#side-store-${STORE}`)).toBeChecked();
+     expect(await focused(page)).toEqual({ id: `side-store-${STORE}`, ring: true, hidden: false });
+@@ -172,8 +180,10 @@
+     await open(page, CATEGORY);
+     const label = page.locator(`label[for="side-store-${STORE}"]`);
+     const y = await scrollY(page);
++    await watchReplacement(page, `#side-store-${STORE}`);
+     await label.click();
+     await expect(page).toHaveURL(new RegExp(`\\?store=${STORE}$`));
++    expect(await atReplacement(page)).toEqual({ focused: true, ring: false });
+     await expect(page.locator(`#side-store-${STORE}`)).toBeFocused();
+     expect(await scrollY(page)).toBe(y);
+   });
+@@ -275,6 +285,13 @@
+   const toolbar = (page: Page, isMobile: boolean) =>
+     isMobile ? page.getByTestId("open-filters") : page.locator("#plp-sort");
+ 
++  /** The data-testid of that control. */
++  const toolbarId = (isMobile: boolean) => (isMobile ? "open-filters" : "plp-sort");
++  /** A real touch on the phone, a mouse click on the desktop. */
++  const press = (target: Locator, isMobile: boolean) => (isMobile ? target.tap() : target.click());
++  // After a pointer action Chromium shows the ring on the sort menu (a <select>) but not on a button.
++  const pointerRing = (isMobile: boolean) => !isMobile;
++
+   test("removing the first of two chips moves focus to the chip now in its place", async ({ page }) => {
+     await open(page, TWO);
+     await keyboardFocus(page, '[data-testid="active-filter"]');
+@@ -283,7 +300,7 @@
+     await watchRemoval(chips(page).nth(0));
+     await page.keyboard.press("Enter");
+     await expect(page).toHaveURL(/\?min=1200000$/);
+-    expect(await atRemoval(page)).toEqual({ label: kept, ring: true });
++    expect(await atRemoval(page)).toEqual({ id: "active-filter", label: kept, ring: true });
+     await expect(chips(page)).toHaveCount(1);
+     await expect(chips(page).first()).toBeFocused();
+     const f = await focused(page);
+@@ -302,7 +319,7 @@
+     await watchRemoval(chips(page).nth(1));
+     await page.keyboard.press("Enter");
+     await expect(page).toHaveURL(new RegExp(`\\?store=${STORE}$`));
+-    expect(await atRemoval(page)).toEqual({ label: kept, ring: true });
++    expect(await atRemoval(page)).toEqual({ id: "active-filter", label: kept, ring: true });
+     await expect(chips(page)).toHaveCount(1);
+     await expect(chips(page).first()).toBeFocused();
+   });
+@@ -310,8 +327,10 @@
+   test("removing the only chip moves focus to the toolbar", async ({ page, isMobile }) => {
+     await open(page, `${CATEGORY}?min=1200000`);
+     await keyboardFocus(page, '[data-testid="active-filter"]');
++    await watchRemoval(chips(page).first());
+     await page.keyboard.press("Enter");
+     await expect(page).toHaveURL(new RegExp(`${CATEGORY}$`));
++    expect(await atRemoval(page)).toEqual({ id: toolbarId(isMobile), label: null, ring: true });
+     await expect(chips(page)).toHaveCount(0);
+     await expect(toolbar(page, isMobile)).toBeFocused();
+     const f = await focused(page);
+@@ -322,17 +341,65 @@
+   test("clearing all filters moves focus to the toolbar", async ({ page, isMobile }) => {
+     await open(page, TWO);
+     await keyboardFocus(page, '[data-testid="clear-filters"]');
++    await watchRemoval(page.getByTestId("clear-filters"));
+     await page.keyboard.press("Enter");
+     await expect(page).toHaveURL(new RegExp(`${CATEGORY}$`));
++    expect(await atRemoval(page)).toEqual({ id: toolbarId(isMobile), label: null, ring: true });
+     await expect(toolbar(page, isMobile)).toBeFocused();
+   });
+ 
+-  test("a chip removed by click or tap keeps focus nearby, without a scroll", async ({ page }) => {
++  test("a chip removed by click or tap keeps focus nearby, without a scroll", async ({ page, isMobile }) => {
+     await open(page, TWO);
+     const y = await scrollY(page);
+-    await chips(page).first().click();
++    const kept = await chips(page).nth(1).getAttribute("aria-label");
++    expect(kept).toBeTruthy();
++    await watchRemoval(chips(page).first());
++    await press(chips(page).first(), isMobile);
+     await expect(page).toHaveURL(/\?min=1200000$/);
++    expect(await atRemoval(page)).toEqual({ id: "active-filter", label: kept, ring: false });
+     await expect(chips(page).first()).toBeFocused();
+     expect(await scrollY(page)).toBe(y);
+   });
++  const pointerCases = [
++    { name: "the only chip", url: `${CATEGORY}?min=1200000`, target: (page: Page) => chips(page).first() },
++    { name: "clear all filters", url: TWO, target: (page: Page) => page.getByTestId("clear-filters") },
++  ];
++  for (const { name, url, target } of pointerCases) {
++    test(`${name} by click or tap moves focus to the toolbar, without a scroll`, async ({ page, isMobile }) => {
++      await open(page, url);
++      const y = await scrollY(page);
++      await watchRemoval(target(page));
++      await press(target(page), isMobile);
++      await expect(page).toHaveURL(new RegExp(`${CATEGORY}$`));
++      expect(await atRemoval(page)).toEqual({ id: toolbarId(isMobile), label: null, ring: pointerRing(isMobile) });
++      await expect(toolbar(page, isMobile)).toBeFocused();
++      expect(await scrollY(page)).toBe(y);
++    });
++  }
++
++  // The "clear filters" link of the empty result sits outside the chip row.
++  const EMPTY = `${CATEGORY}?min=999999999999`;
++  const emptyClear = (page: Page) => page.getByTestId("plp-empty").getByRole("link");
++
++  test("clearing from an empty result (Enter) moves focus to the toolbar", async ({ page, isMobile }) => {
++    await open(page, EMPTY);
++    await keyboardFocus(page, '[data-testid="plp-empty"] a');
++    await watchRemoval(emptyClear(page));
++    await page.keyboard.press("Enter");
++    await expect(page).toHaveURL(new RegExp(`${CATEGORY}$`));
++    expect(await atRemoval(page)).toEqual({ id: toolbarId(isMobile), label: null, ring: true });
++    await expect(page.getByTestId("plp-empty")).toHaveCount(0);
++    await expect(toolbar(page, isMobile)).toBeFocused();
++    expect((await focused(page)).hidden).toBe(false);
++  });
++
++  test("clearing from an empty result (click or tap) moves focus to the toolbar", async ({ page, isMobile }) => {
++    await open(page, EMPTY);
++    await watchRemoval(emptyClear(page));
++    await press(emptyClear(page), isMobile);
++    await expect(page).toHaveURL(new RegExp(`${CATEGORY}$`));
++    expect(await atRemoval(page)).toEqual({ id: toolbarId(isMobile), label: null, ring: pointerRing(isMobile) });
++    await expect(page.getByTestId("plp-empty")).toHaveCount(0);
++    await expect(toolbar(page, isMobile)).toBeFocused();
++  });
+ });
+--- /tmp/claude-0/s/073357104978/scratchpad/r13/before/ListingView.tsx	2026-12-24 12:39:38.955253065 +0000
++++ apps/web/app/components/plp/ListingView.tsx	2026-12-24 12:40:31.271111385 +0000
+@@ -42,8 +42,10 @@
+     const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+     if (!(link instanceof HTMLAnchorElement) || chipsRef.current === null) return;
+     const chips = [...chipsRef.current.querySelectorAll('[data-testid="active-filter"]')];
+-    const index = link.dataset["testid"] === "clear-filters" ? -1 : chips.indexOf(link);
+-    if (index === -1 && link.dataset["testid"] !== "clear-filters") return;
++    // "Clear filters" is in the chip row and, when nothing matches, in the empty result as well.
++    const clearsAll = ["clear-filters", "empty-clear-filters"].includes(link.dataset["testid"] ?? "");
++    const index = clearsAll ? -1 : chips.indexOf(link);
++    if (index === -1 && !clearsAll) return;
+     dropChipFocus();
+     const onFocusIn = (ev: FocusEvent) => {
+       if (ev.target !== link) dropChipFocus();
+@@ -143,6 +145,7 @@
+             <div
+               className="rounded-2xl border border-dashed border-border bg-surface px-4 py-12 text-center"
+               data-testid="plp-empty"
++              onClickCapture={onChipClick}
+             >
+               <p className="text-base font-bold">{t.noResultsTitle}</p>
+               <p className="mt-1 text-sm text-text-muted">{t.noResultsText}</p>
+@@ -150,6 +153,7 @@
+                 to={`/${locale}${page.path}${categorySearch({ ...page.query, stores: [], minMajor: null, maxMajor: null })}`}
+                 preventScrollReset
+                 className="mt-4 inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-strong"
++                data-testid="empty-clear-filters"
+               >
+                 {t.clearFilters}
+               </Link>
