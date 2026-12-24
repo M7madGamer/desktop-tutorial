@@ -1,0 +1,92 @@
+diff -ruN a/apps/web/app/components/plp/FilterPanel.tsx b/apps/web/app/components/plp/FilterPanel.tsx
+--- a/apps/web/app/components/plp/FilterPanel.tsx	2026-12-24 11:03:51.223928297 +0000
++++ b/apps/web/app/components/plp/FilterPanel.tsx	2026-12-24 11:03:51.234402339 +0000
+@@ -1,5 +1,5 @@
+ import { Check, CircleAlert } from "lucide-react";
+-import { useEffect, useRef, useState, type FormEvent } from "react";
++import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+ import { flushSync } from "react-dom";
+ import { Form, Link, useLocation, useNavigate, useNavigation, useSearchParams } from "react-router";
+ import {
+@@ -115,7 +115,9 @@
+       stop: () => document.removeEventListener("focusin", onFocusIn),
+     };
+   };
+-  useEffect(() => {
++  // A layout effect: focus is given back in the same React commit that removed the control, so it is
++  // never on <body> where the browser or assistive technology could see it.
++  useLayoutEffect(() => {
+     const pending = focusBack.current;
+     if (pending === null || !idle) return;
+     dropFocusBack();
+diff -ruN a/apps/web/app/components/plp/ListingView.tsx b/apps/web/app/components/plp/ListingView.tsx
+--- a/apps/web/app/components/plp/ListingView.tsx	2026-12-24 11:03:51.223992368 +0000
++++ b/apps/web/app/components/plp/ListingView.tsx	2026-12-24 11:03:51.238934000 +0000
+@@ -1,5 +1,5 @@
+ import { SlidersHorizontal } from "lucide-react";
+-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
++import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+ import { Link, useNavigation } from "react-router";
+ import { categorySearch } from "../../category-query";
+ import type { CategoryPageData } from "../../demo/types";
+@@ -56,7 +56,9 @@
+       stop: () => document.removeEventListener("focusin", onFocusIn),
+     };
+   };
+-  useEffect(() => {
++  // A layout effect: focus is given back in the same React commit that removed the control, so it is
++  // never on <body> where the browser or assistive technology could see it.
++  useLayoutEffect(() => {
+     const pending = chipFocus.current;
+     if (pending === null || !idle) return;
+     dropChipFocus();
+diff -ruN a/apps/web/e2e/filter-focus.spec.ts b/apps/web/e2e/filter-focus.spec.ts
+--- a/apps/web/e2e/filter-focus.spec.ts	2026-12-24 11:03:51.221513211 +0000
++++ b/apps/web/e2e/filter-focus.spec.ts	2026-12-24 11:03:51.229478638 +0000
+@@ -49,6 +49,35 @@
+   await page.keyboard.press("Tab");
+ }
+ 
++type Replacement = { focused: boolean; ring: boolean };
++type Watched = Window & { atReplacement?: Replacement };
++
++/**
++ * Applying a filter rebuilds the form. Records what has focus at the moment the NEW element with the
++ * same id is first in the page, so the old element cannot satisfy the check and a focus that falls
++ * to <body> in between, however briefly, is seen. Call it before the action that rebuilds the form.
++ */
++async function watchReplacement(page: Page, selector: string) {
++  await page.locator(selector).evaluate((old) => {
++    const observer = new MutationObserver(() => {
++      const now = document.getElementById(old.id);
++      if (now === null || now === old) return;
++      observer.disconnect();
++      (window as Watched).atReplacement = {
++        focused: document.activeElement === now,
++        ring: now.matches(":focus-visible"),
++      };
++    });
++    observer.observe(document.body, { childList: true, subtree: true });
++  });
++}
++
++/** What watchReplacement saw, once the new element has arrived. */
++async function atReplacement(page: Page) {
++  await page.waitForFunction(() => (window as Watched).atReplacement !== undefined);
++  return page.evaluate(() => (window as Watched).atReplacement);
++}
++
+ const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+ 
+ /** Holds every data request of a client navigation for `ms`, to act while it is in flight. */
+@@ -82,8 +111,10 @@
+     await open(page, CATEGORY);
+     await page.locator("#side-price-min").fill("1200000");
+     await keyboardFocus(page, "#side-apply-price");
++    await watchReplacement(page, "#side-apply-price");
+     await page.keyboard.press("Enter");
+     await expect(page).toHaveURL(/\?min=1200000$/);
++    expect(await atReplacement(page)).toEqual({ focused: true, ring: true });
+     await expect(page.locator("#side-apply-price")).toBeFocused();
+     expect(await focused(page)).toEqual({ id: "side-apply-price", ring: true, hidden: false });
+   });
