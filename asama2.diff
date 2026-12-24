@@ -1,0 +1,424 @@
+--- a/apps/web/app/components/plp/ListingView.tsx
++++ b/apps/web/app/components/plp/ListingView.tsx
+@@ -1,8 +1,8 @@
+ import { SlidersHorizontal } from "lucide-react";
+ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+-import { Link, useNavigation } from "react-router";
+-import { categorySearch } from "../../category-query";
+-import type { CategoryPageData } from "../../demo/types";
++import { Link, useLocation, useNavigation } from "react-router";
++import { categorySearch, parsePriceInput, priceRange } from "../../category-query";
++import type { CategoryPageData, CategoryQuery } from "../../demo/types";
+ import { fill, messages, type Locale } from "../../i18n";
+ import { formatCount } from "../../money";
+ import { jsonLdScript } from "../../seo";
+@@ -13,17 +13,49 @@
+ import { FilterSheet } from "./FilterSheet";
+ import { SortSelect } from "./SortSelect";
+ 
++/** Tailwind's `lg`: from here on the sidebar is shown and the phone sheet (lg:hidden) is not. */
++const DESKTOP = "(min-width: 64rem)";
++
++/** An address's filters, read as parseCategoryQuery reads them on the server. */
++function queryFromSearch(search: string, stores: CategoryPageData["facets"]["stores"]): CategoryQuery {
++  const p = new URLSearchParams(search);
++  const sort = p.get("sort");
++  const known = new Set(stores.map((s) => s.slug));
++  const amount = (name: "min" | "max") => {
++    const price = parsePriceInput(p.get(name));
++    return price.valid ? price.value : null;
++  };
++  return {
++    sort: sort === "price_asc" || sort === "price_desc" ? sort : "default",
++    stores: [...new Set(p.getAll("store"))].filter((s) => known.has(s)).sort(),
++    ...priceRange(amount("min"), amount("max")),
++  };
++}
++
+ /**
+  * Product listing view shared by the category and collection pages: sort, filters (sheet on phones,
+  * sidebar on desktop), applied-filter chips and the card grid.
+  */
+ export function ListingView({ page, locale, origin }: { page: CategoryPageData; locale: Locale; origin: string }) {
+   const t = messages[locale];
+-  const [sheetOpen, setSheetOpen] = useState(false);
+-  const closeSheet = useCallback(() => setSheetOpen(false), []);
+   const navigation = useNavigation();
++  const location = useLocation();
+   const busy = navigation.state === "loading" && navigation.location.pathname === `/${locale}${page.path}`;
+ 
++  // The address the user is heading to: the pending one while a navigation runs, else the current one.
++  const heading = navigation.location ?? location;
++  const address = `${heading.pathname}${heading.search}`;
++  // Where the sheet was opened; null while it is closed.
++  const [sheet, setSheet] = useState<{ address: string; path: string } | null>(null);
++  const sheetOpen = sheet !== null;
++  const closeSheet = useCallback(() => setSheet(null), []);
++  // Opened while results are still loading, the sheet shows the filters asked for, not the old ones,
++  // so a second choice adds to the first and the form is not rebuilt when the results arrive.
++  const sheetPage =
++    navigation.location?.pathname === `/${locale}${page.path}`
++      ? { ...page, query: queryFromSearch(navigation.location.search, page.facets.stores) }
++      : page;
++
+   // O1-Focus (2026-12-17): removing a chip (or "clear filters") takes the focused link off the page,
+   // so focus would fall to <body>. Once the navigation has finished, focus goes to the chip now in the
+   // same place, else the one before it, else (no chip left) the first visible control of the toolbar:
+@@ -75,6 +107,60 @@
+     target?.focus(pending.keyboard ? undefined : { preventScroll: true });
+   }, [appliedSearch, idle]);
+   useEffect(() => dropChipFocus, []);
++
++  // The sheet closes when the address it was opened on is left (back, forward, a link to another
++  // listing). The arrival of results asked for before it was opened is not a change of address.
++  const focusAfterRoute = useRef(false);
++  useLayoutEffect(() => {
++    if (sheet === null || (sheet.address === address && sheet.path === page.path)) return;
++    focusAfterRoute.current = true;
++    setSheet(null);
++  }, [sheet, address, page.path]);
++  // Once on the new page, focus that was left on <body> goes to the filter button.
++  useEffect(() => {
++    if (sheet !== null || !focusAfterRoute.current || !idle) return;
++    focusAfterRoute.current = false;
++    if (document.activeElement === document.body) filtersButtonRef.current?.focus({ preventScroll: true });
++  }, [sheet, idle, page.path]);
++  // The same when the new page is not this view any more: its main landmark takes the focus.
++  const sheetWasOpen = useRef(false);
++  useEffect(() => {
++    sheetWasOpen.current = sheetOpen;
++  }, [sheetOpen]);
++  useEffect(
++    () => () => {
++      if (!sheetWasOpen.current && !focusAfterRoute.current) return;
++      queueMicrotask(() => {
++        const main = document.getElementById("main");
++        if (main === null || document.activeElement !== document.body) return;
++        main.setAttribute("tabindex", "-1");
++        main.focus({ preventScroll: true });
++      });
++    },
++    [],
++  );
++
++  // A screen that grows to the desktop layout (a tablet turned on its side) hides the sheet, so it is
++  // closed for real (inert and scroll lock go with it) and focus moves to the sort menu.
++  const focusSort = useRef(false);
++  useEffect(() => {
++    if (!sheetOpen) return;
++    const desktop = window.matchMedia(DESKTOP);
++    const check = () => {
++      if (!desktop.matches) return;
++      focusSort.current = true;
++      setSheet(null);
++    };
++    check();
++    desktop.addEventListener("change", check);
++    return () => desktop.removeEventListener("change", check);
++  }, [sheetOpen]);
++  // Runs after the sheet's own clean-up, so the menu is no longer inert.
++  useEffect(() => {
++    if (sheetOpen || !focusSort.current) return;
++    focusSort.current = false;
++    document.getElementById("plp-sort")?.focus();
++  }, [sheetOpen]);
+   const activeCount = page.query.stores.length + (page.query.minMajor !== null || page.query.maxMajor !== null ? 1 : 0);
+   const count = page.filtered
+     ? fill(t.resultsCount, { count: formatCount(page.products.length, locale), total: formatCount(page.total, locale) })
+@@ -123,7 +209,7 @@
+             <button
+               ref={filtersButtonRef}
+               type="button"
+-              onClick={() => setSheetOpen(true)}
++              onClick={() => setSheet({ address, path: page.path })}
+               aria-haspopup="dialog"
+               className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border px-4 text-sm font-bold lg:hidden ${activeCount > 0 ? "border-primary bg-primary-soft text-primary-strong" : "border-border bg-surface"}`}
+               data-testid="open-filters"
+@@ -173,7 +259,7 @@
+         </section>
+       </div>
+ 
+-      <FilterSheet data={page} open={sheetOpen} onClose={closeSheet} />
++      <FilterSheet data={sheetPage} open={sheetOpen} onClose={closeSheet} />
+     </div>
+   );
+ }
+--- a/apps/web/app/components/plp/FilterPanel.tsx
++++ b/apps/web/app/components/plp/FilterPanel.tsx
+@@ -1,7 +1,7 @@
+ import { Check, CircleAlert } from "lucide-react";
+ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+ import { flushSync } from "react-dom";
+-import { Form, Link, useLocation, useNavigate, useNavigation, useSearchParams } from "react-router";
++import { Form, Link, useLocation, useNavigate, useNavigation } from "react-router";
+ import {
+   categorySearch,
+   invalidPriceFields,
+@@ -64,8 +64,12 @@
+   // with the message. The value itself is NOT written back into the page (P0-20d: nothing from the
+   // query string is reflected), so the field stays empty. The first value counts when a parameter
+   // repeats, as on the server (URLSearchParams.get).
+-  const [searchParams] = useSearchParams();
+-  const location = useLocation();
++  const currentLocation = useLocation();
++  const navigation = useNavigation();
++  // The phone sheet can be opened while results are loading: it then goes by the pending address (the
++  // query it shows), so a new choice is compared with what was asked for, not with the old page.
++  const location = !instant && navigation.location?.pathname === path ? navigation.location : currentLocation;
++  const searchParams = new URLSearchParams(location.search);
+   const urlPrices = { min: searchParams.get("min"), max: searchParams.get("max") };
+   const urlInvalid = invalidPriceFields(urlPrices);
+   // Remount the fields when the URL changes, so they always show the applied query (and an unread
+@@ -94,7 +98,6 @@
+   // the page ends on another key, or if focus is no longer on <body>. The phone sheet closes on apply,
+   // so its copy never restores anything (useModalFocus returns focus to the sheet's opener).
+   const focusBack = useRef<{ id: string; key: string; keyboard: boolean; stop: () => void } | null>(null);
+-  const navigation = useNavigation();
+   const idle = navigation.state === "idle";
+   const dropFocusBack = () => {
+     focusBack.current?.stop();
+@@ -272,7 +275,8 @@
+                 <Link
+                   to={`/${locale}/c/${c.slug}`}
+                   aria-current={current ? "page" : undefined}
+-                  onClick={onApplied}
++                  // Another listing closes the sheet by its change of address (ListingView).
++                  onClick={current ? onApplied : undefined}
+                   className={`flex min-h-11 items-center justify-between rounded-lg px-2 text-sm ${current ? "bg-primary-soft font-bold text-primary-strong" : "hover:bg-surface-muted"}`}
+                 >
+                   <span>{c.name}</span>
+--- /dev/null
++++ b/apps/web/e2e/filter-sheet.spec.ts
+@@ -0,0 +1,232 @@
++// The phone filter sheet across a screen resize, a running navigation and a change of address.
++// Chromium's phone emulation only: not a real device, and no screen reader.
++import { expect, test, type Page, type Route } from "@playwright/test";
++
++const CATEGORY = "/ar/c/electronics";
++const STORE = "madar-electronics";
++const OTHER_STORE = "sport-step";
++
++test.skip(({ isMobile }) => !isMobile, "phone filter sheet");
++
++const open = async (page: Page, path: string) => {
++  await page.goto(path, { waitUntil: "networkidle" });
++};
++const sheet = (page: Page) => page.getByTestId("filter-sheet");
++const openButton = (page: Page) => page.getByTestId("open-filters");
++const openSheet = async (page: Page) => {
++  await openButton(page).tap();
++  await expect(sheet(page)).toBeVisible();
++};
++const box = (page: Page, store: string) => page.locator(`#sheet-store-${store}`);
++const tapStore = (page: Page, store: string) => page.locator(`label[for="sheet-store-${store}"]`).tap();
++const apply = (page: Page) => page.getByTestId("sheet-apply").tap();
++const stores = (page: Page) => new URL(page.url()).searchParams.getAll("store");
++const chips = (page: Page) => page.getByTestId("active-filter");
++
++/** What a modal panel leaves on the page: nothing of it may stay once the sheet is gone. */
++const modalState = (page: Page) =>
++  page.evaluate(() => ({
++    inert: document.querySelectorAll("[inert]").length,
++    overflow: document.body.style.overflow,
++  }));
++const RELEASED = { inert: 0, overflow: "" };
++
++/** Holds the page's data requests until released, so "while loading" does not depend on timing. */
++async function holdData(page: Page) {
++  const held: Route[] = [];
++  await page.route("**/*.data*", (route) => {
++    held.push(route);
++  });
++  return {
++    count: () => held.length,
++    // A request that a newer navigation has cancelled can no longer be continued.
++    release: (i: number) => held[i]!.continue().catch(() => undefined),
++  };
++}
++
++/** Applies the first store and reopens the sheet while its results are still on the way. */
++async function applyAndReopen(page: Page) {
++  await open(page, CATEGORY);
++  const data = await holdData(page);
++  await openSheet(page);
++  await tapStore(page, STORE);
++  await apply(page);
++  await expect(sheet(page)).toBeHidden();
++  await expect.poll(data.count).toBe(1);
++  await openSheet(page);
++  return data;
++}
++
++test.describe("B1: the screen grows to the desktop layout", () => {
++  for (const [name, size] of [
++    ["1024 px exactly", { width: 1024, height: 800 }],
++    ["a tablet turned on its side", { width: 1180, height: 820 }],
++  ] as const) {
++    test(`${name}: the sheet closes, the page works again, focus is on the sort menu`, async ({ page }) => {
++      await open(page, CATEGORY);
++      await openSheet(page);
++      await page.locator("#sheet-price-min").tap();
++      await page.setViewportSize(size);
++      await expect(sheet(page)).toHaveCount(0);
++      expect(await modalState(page)).toEqual(RELEASED);
++      await expect(page.locator("#plp-sort")).toBeFocused();
++      // A tap only lands on an element that is neither inert nor covered.
++      await page.locator(`a[href="/ar"]:visible`).first().tap();
++      await expect(page).toHaveURL(/\/ar$/);
++    });
++  }
++
++  test("1023 px: the phone sheet stays as it was", async ({ page }) => {
++    await open(page, CATEGORY);
++    await openSheet(page);
++    await page.locator("#sheet-price-min").tap();
++    await page.setViewportSize({ width: 1023, height: 800 });
++    await expect(sheet(page)).toBeVisible();
++    await expect(page.locator("#sheet-price-min")).toBeFocused();
++    const state = await modalState(page);
++    expect(state.inert).toBeGreaterThan(0);
++    expect(state.overflow).toBe("hidden");
++  });
++});
++
++test.describe("B2: the sheet is used while results are loading", () => {
++  test("a second store is added to the first", async ({ page }) => {
++    const data = await applyAndReopen(page);
++    await expect(box(page, STORE)).toBeChecked();
++    await tapStore(page, OTHER_STORE);
++    await apply(page);
++    await expect.poll(data.count).toBe(2);
++    await data.release(1);
++    await data.release(0);
++    await expect.poll(() => stores(page)).toEqual([STORE, OTHER_STORE]);
++    await expect(chips(page)).toHaveCount(2);
++    await expect(openButton(page)).toBeFocused();
++    await openSheet(page);
++    await expect(box(page, STORE)).toBeChecked();
++    await expect(box(page, OTHER_STORE)).toBeChecked();
++  });
++
++  test("the older request, answered last, does not undo the newer choice", async ({ page }) => {
++    const data = await applyAndReopen(page);
++    await tapStore(page, OTHER_STORE);
++    await apply(page);
++    await expect.poll(data.count).toBe(2);
++    await data.release(1);
++    await expect(chips(page)).toHaveCount(2);
++    await data.release(0);
++    await page.waitForLoadState("networkidle");
++    expect(stores(page)).toEqual([STORE, OTHER_STORE]);
++    await expect(chips(page)).toHaveCount(2);
++  });
++
++  test("a store taken off again while loading stays off", async ({ page }) => {
++    const data = await applyAndReopen(page);
++    await expect(box(page, STORE)).toBeChecked();
++    await tapStore(page, STORE);
++    await apply(page);
++    await expect.poll(data.count).toBe(2);
++    await data.release(1);
++    await data.release(0);
++    await page.waitForLoadState("networkidle");
++    expect(stores(page)).toEqual([]);
++    await expect(chips(page)).toHaveCount(0);
++  });
++
++  test("a price asked for is kept when a store is added", async ({ page }) => {
++    await open(page, CATEGORY);
++    const data = await holdData(page);
++    await openSheet(page);
++    await page.locator("#sheet-price-min").fill("100");
++    await apply(page);
++    await expect.poll(data.count).toBe(1);
++    await openSheet(page);
++    await expect(page.locator("#sheet-price-min")).toHaveValue("100");
++    await tapStore(page, STORE);
++    await apply(page);
++    await expect.poll(data.count).toBe(2);
++    await data.release(1);
++    await data.release(0);
++    await expect.poll(() => new URL(page.url()).search).toBe(`?store=${STORE}&min=100`);
++    await expect(chips(page)).toHaveCount(2);
++  });
++
++  test("results arriving under an open sheet keep what was typed, ticked and focused", async ({ page }) => {
++    const data = await applyAndReopen(page);
++    await tapStore(page, OTHER_STORE);
++    const field = page.locator("#sheet-price-min");
++    await field.tap();
++    await page.keyboard.type("12");
++    await field.evaluate((el) => {
++      (window as Window & { typedIn?: Element }).typedIn = el;
++    });
++    await data.release(0);
++    await expect.poll(() => stores(page)).toEqual([STORE]);
++    await expect(chips(page)).toHaveCount(1);
++    await expect(sheet(page)).toBeVisible();
++    await expect(field).toHaveValue("12");
++    await expect(box(page, OTHER_STORE)).toBeChecked();
++    // The very same field still has focus: the form was not rebuilt, so focus never reached <body>.
++    expect(
++      await page.evaluate(() => (window as Window & { typedIn?: Element }).typedIn === document.activeElement),
++    ).toBe(true);
++  });
++});
++
++test.describe("B3: the address changes under the sheet", () => {
++  test("back within the listing closes the sheet; focus is on the filter button", async ({ page }) => {
++    await open(page, CATEGORY);
++    await openSheet(page);
++    await tapStore(page, STORE);
++    await apply(page);
++    await expect(chips(page)).toHaveCount(1);
++    const entries = await page.evaluate(() => history.length);
++    await openSheet(page);
++    // Opening the sheet adds no history entry.
++    expect(await page.evaluate(() => history.length)).toBe(entries);
++    await page.locator("#sheet-price-min").tap();
++    await page.goBack();
++    await expect(sheet(page)).toHaveCount(0);
++    await expect(chips(page)).toHaveCount(0);
++    expect(stores(page)).toEqual([]);
++    expect(await modalState(page)).toEqual(RELEASED);
++    await expect(openButton(page)).toBeFocused();
++  });
++
++  test("a sheet link to another category leaves focus on the new page's filter button", async ({ page }) => {
++    await open(page, CATEGORY);
++    await openSheet(page);
++    await sheet(page).locator("nav a:not([aria-current])").first().tap();
++    await expect(page).not.toHaveURL(/electronics/);
++    await expect(sheet(page)).toHaveCount(0);
++    expect(await modalState(page)).toEqual(RELEASED);
++    await expect(openButton(page)).toBeFocused();
++  });
++
++  test("back to another listing closes the sheet and focuses that page's filter button", async ({ page }) => {
++    await open(page, CATEGORY);
++    await openSheet(page);
++    await sheet(page).locator("nav a:not([aria-current])").first().tap();
++    await expect(page).not.toHaveURL(/electronics/);
++    await openSheet(page);
++    await page.goBack();
++    await expect(page).toHaveURL(new RegExp(`${CATEGORY}$`));
++    await expect(sheet(page)).toHaveCount(0);
++    expect(await modalState(page)).toEqual(RELEASED);
++    await expect(openButton(page)).toBeFocused();
++  });
++
++  test("back to a page that is not a listing: normal history, focus on its main content", async ({ page }) => {
++    await open(page, "/ar");
++    await page.evaluate(() => {
++      (window as Window & { sameDocument?: boolean }).sameDocument = true;
++    });
++    await page.locator(`a[href="${CATEGORY}"]:visible`).first().tap();
++    await openSheet(page);
++    await page.goBack();
++    await expect(page).toHaveURL(/\/ar$/);
++    await expect(sheet(page)).toHaveCount(0);
++    expect(await page.evaluate(() => (window as Window & { sameDocument?: boolean }).sameDocument)).toBe(true);
++    expect(await modalState(page)).toEqual(RELEASED);
++    await expect(page.locator("main#main")).toBeFocused();
++  });
++});
