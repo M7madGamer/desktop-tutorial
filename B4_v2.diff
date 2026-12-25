@@ -1,0 +1,329 @@
+--- a/apps/web/app/components/plp/FilterPanel.tsx
++++ b/apps/web/app/components/plp/FilterPanel.tsx
+@@ -33,6 +33,11 @@
+   return { sort, stores, ...priceRange(whole(min), whole(max)) };
+ }
+ 
++/** How long the price announcement stays in its status region. */
++const NOTICE_MS = 5_000;
++/** Outside the component: it must not start over when the notice goes or the phone sheet reopens. */
++let attempts = 0;
++
+ /**
+  * Store and price filters plus the category list. A GET form, so it also works before the page
+  * hydrates; with JavaScript the URL is rebuilt without empty fields. `instant` (desktop) applies a
+@@ -91,6 +96,22 @@
+   const storesPending = current.storesPending;
+   const pendingId = `${idPrefix}-store-pending`;
+ 
++  // B4: applying with focus already in the invalid field (Enter) moves no focus, so nothing would read
++  // the message out. A status region then says it, one part per field still invalid, so correcting one
++  // field leaves the other's message. `n` counts the attempts: each makes new nodes, and every second
++  // one ends in a no-break space, because Orca drops a live message identical to the one before it
++  // (measured with Orca 46). The text goes again after NOTICE_MS, or a reader moving through the page
++  // would meet the message twice, here and under the field. When focus does move to the field, its
++  // description is read instead. The text is the field name and the message only, never what was typed.
++  const [notice, setNotice] = useState<{ key: string; n: number } | null>(null);
++  useEffect(() => {
++    if (notice === null) return;
++    const timer = setTimeout(() => setNotice(null), NOTICE_MS);
++    return () => clearTimeout(timer);
++  }, [notice]);
++  // Dropped with its query, so it cannot come back when the same filters return.
++  if (notice !== null && notice.key !== key) setNotice(null);
++
+   // O1-Focus (2026-12-17): applying a filter remounts the form (key above), so the control that had
+   // focus leaves the page and focus falls to <body>. The control's id is kept with the key the form
+   // will have, and once the navigation has finished the same control gets focus back. Only the latest
+@@ -138,9 +159,16 @@
+     // Rendered before focus moves, so the field is announced with its message.
+     flushSync(() => setChecked({ key, invalid: bad, storesPending: pending }));
+     if (bad.length > 0) {
+-      if (focusError) document.getElementById(`${idPrefix}-price-${bad[0]}`)?.focus();
++      const field = focusError ? document.getElementById(`${idPrefix}-price-${bad[0]}`) : null;
++      if (field !== null && field === document.activeElement) {
++        setNotice({ key, n: ++attempts });
++      } else {
++        setNotice(null);
++        field?.focus();
++      }
+       return;
+     }
++    setNotice(null);
+     const nextKey = categorySearch(queryFromForm(form, query.sort));
+     const target = `${path}${nextKey}`;
+     // Applying what the address already says changes nothing: no second history entry, no reload
+@@ -263,6 +291,17 @@
+         )}
+       </fieldset>
+ 
++      {/* Not atomic: a part that goes away must not make the rest be read again. One paragraph per field:
++          Chromium merges inline parts into one text, and removing one then made Orca read the rest again. */}
++      <div role="status" aria-atomic="false" className="sr-only" data-testid={`${idPrefix}-price-announce`}>
++        {notice !== null &&
++          invalid.map((name) => (
++            <p key={`${notice.n}-${name}`}>
++              {`${name === "min" ? t.priceFrom : t.priceTo}: ${t.priceInvalid}${notice.n % 2 === 0 ? "\u00a0" : ""}`}
++            </p>
++          ))}
++      </div>
++
+       {/* O4 (M1, 2026-12-22): category links are 44 px tall (STOREFRONT.md §6). They sit 2 px apart, so
+           an invisible larger hit area would overlap the next link; the rows themselves grow by 4 px. */}
+       <nav aria-label={t.otherCategories} className="py-4">
+--- /dev/null
++++ b/apps/web/e2e/filter-a11y.spec.ts
+@@ -0,0 +1,253 @@
++// B4: a price error that no focus move would read out is announced through a status region in the
++// filter panel, on phone (the sheet) and desktop (the sidebar). These tests check the DOM signals an
++// assistive technology listens to; they are not a screen reader test.
++import { expect, test, type Page, type TestInfo } from "@playwright/test";
++
++const CATEGORY = "/ar/c/electronics";
++const MESSAGE = "أدخل مبلغاً بالأرقام فقط";
++const FROM = `من: ${MESSAGE}`;
++const TO = `إلى: ${MESSAGE}`;
++const BAD = "xq987";
++
++const isPhone = (info: TestInfo) => info.project.name === "mobile";
++const prefix = (info: TestInfo) => (isPhone(info) ? "sheet" : "side");
++
++type Watched = Window & { added: string[] };
++
++/** Opens the listing and, on a phone, the sheet; then records every node added to the status region. */
++async function open(page: Page, info: TestInfo, url = CATEGORY) {
++  // A clock the test moves itself, so the time the announcement stays for is exact and nothing waits.
++  await page.clock.install({ time: 0 });
++  await page.goto(url, { waitUntil: "networkidle" });
++  await page.clock.pauseAt(60_000);
++  if (isPhone(info)) await page.getByTestId("open-filters").tap();
++  const region = page.getByTestId(`${prefix(info)}-price-announce`);
++  await expect(region).toHaveAttribute("role", "status");
++  await expect(region).toHaveAttribute("aria-atomic", "false");
++  await expect(region).toHaveText("");
++  await region.evaluate((el) => {
++    const added: string[] = [];
++    (window as unknown as Watched).added = added;
++    new MutationObserver((records) => {
++      for (const r of records) for (const n of r.addedNodes) added.push(n.textContent ?? "");
++    }).observe(el, { childList: true, characterData: true, subtree: true });
++  });
++  return region;
++}
++
++/** The exact text of each added node, and the same without the trailing space a repeat may carry. */
++const addedText = (page: Page) => page.evaluate(() => (window as unknown as Watched).added);
++const announced = async (page: Page) => (await addedText(page)).map((text) => text.trim());
++const field = (page: Page, info: TestInfo, name: "min" | "max") => page.locator(`#${prefix(info)}-price-${name}`);
++
++async function applyButton(page: Page, info: TestInfo) {
++  if (isPhone(info)) await page.getByTestId("sheet-apply").tap();
++  else await page.getByTestId("side-apply-price").click();
++}
++
++test.describe("B4: price error announcement", () => {
++  test("Enter in the invalid field announces the error, without the typed value", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill(BAD);
++    await min.press("Enter");
++    await expect(region).toHaveText(FROM);
++    await expect(region).not.toContainText(BAD);
++    await expect(region).not.toContainText("987");
++    await expect(min).toBeFocused();
++    expect(await announced(page)).toEqual([FROM]);
++  });
++
++  test("a second Enter announces the same error again", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill(BAD);
++    await min.press("Enter");
++    await expect(region).toHaveText(FROM);
++    await min.press("Enter");
++    await expect.poll(() => announced(page)).toEqual([FROM, FROM]);
++    await expect(region).toHaveText(FROM);
++  });
++
++  test("no two announcements in a row are the same text", async ({ page }, info) => {
++    await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill(BAD);
++    for (let i = 0; i < 3; i++) await min.press("Enter");
++    await expect.poll(() => announced(page)).toEqual([FROM, FROM, FROM]);
++    const [first, second, third] = await addedText(page);
++    expect(second).not.toBe(first);
++    expect(third).not.toBe(second);
++  });
++
++  test("the maximum field is named when it is the invalid one", async ({ page }, info) => {
++    const region = await open(page, info);
++    const max = field(page, info, "max");
++    await max.fill(BAD);
++    await max.press("Enter");
++    await expect(region).toHaveText(TO);
++    await expect(max).toBeFocused();
++  });
++
++  test("both fields invalid: both errors are announced", async ({ page }, info) => {
++    const region = await open(page, info);
++    await field(page, info, "max").fill(BAD);
++    await field(page, info, "min").fill(BAD);
++    await field(page, info, "min").press("Enter");
++    await expect(region.locator("p")).toHaveText([FROM, TO]);
++  });
++
++  test("the apply button moves focus to the field and announces nothing more", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill(BAD);
++    await applyButton(page, info);
++    await expect(min).toBeFocused();
++    await expect(min).toHaveAttribute("aria-describedby", `${prefix(info)}-price-min-error`);
++    await expect(region).toHaveText("");
++    expect(await announced(page)).toEqual([]);
++  });
++
++  test("Enter in the other field moves focus and announces nothing more", async ({ page }, info) => {
++    const region = await open(page, info);
++    await field(page, info, "min").fill(BAD);
++    await field(page, info, "max").press("Enter");
++    await expect(field(page, info, "min")).toBeFocused();
++    await expect(region).toHaveText("");
++    expect(await announced(page)).toEqual([]);
++  });
++
++  test("an earlier announcement is removed when a later apply moves focus", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill(BAD);
++    await min.press("Enter");
++    await expect(region).toHaveText(FROM);
++    await field(page, info, "max").press("Enter");
++    await expect(min).toBeFocused();
++    await expect(region).toHaveText("");
++  });
++
++  test("correcting the value removes the announcement", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill(BAD);
++    await min.press("Enter");
++    await expect(region).toHaveText(FROM);
++    await min.fill("100");
++    await expect(region).toHaveText("");
++  });
++
++  for (const [fixed, left, text] of [
++    ["min", "max", TO],
++    ["max", "min", FROM],
++  ] as const) {
++    test(`both invalid, correcting ${fixed} keeps the ${left} error and announces nothing new`, async ({
++      page,
++    }, info) => {
++      const region = await open(page, info);
++      await field(page, info, "max").fill(BAD);
++      await field(page, info, "min").fill(BAD);
++      await field(page, info, "min").press("Enter");
++      await expect(region.locator("p")).toHaveText([FROM, TO]);
++      const before = await announced(page);
++      await field(page, info, fixed).fill("100");
++      await expect(field(page, info, fixed)).not.toHaveAttribute("aria-invalid", "true");
++      await expect(field(page, info, left)).toHaveAttribute("aria-invalid", "true");
++      await expect(region).toHaveText(text);
++      expect(await announced(page)).toEqual(before);
++    });
++  }
++
++  test("after one of two errors is corrected, Enter announces only the remaining one", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    const max = field(page, info, "max");
++    await max.fill(BAD);
++    await min.fill(BAD);
++    await min.press("Enter");
++    await min.fill("100");
++    await max.focus();
++    const before = (await announced(page)).length;
++    await max.press("Enter");
++    await expect.poll(async () => (await announced(page)).slice(before)).toEqual([TO]);
++    await expect(region).toHaveText(TO);
++  });
++
++  test("correcting both errors empties the region", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    const max = field(page, info, "max");
++    await max.fill(BAD);
++    await min.fill(BAD);
++    await min.press("Enter");
++    await min.fill("100");
++    await max.fill("200");
++    await expect(region).toHaveText("");
++  });
++
++  test("the announcement is removed after a while; the field's own message stays", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill(BAD);
++    await min.press("Enter");
++    await expect(region).toHaveText(FROM);
++    await page.clock.runFor(4_900);
++    await expect(region).toHaveText(FROM);
++    await page.clock.runFor(200);
++    await expect(region).toHaveText("");
++    await expect(min).toHaveAttribute("aria-invalid", "true");
++    await expect(min).toHaveAttribute("aria-describedby", `${prefix(info)}-price-min-error`);
++    await expect(page.locator(`#${prefix(info)}-price-min-error`)).toHaveText(MESSAGE);
++    expect(await announced(page)).toEqual([FROM]);
++  });
++
++  test("each Enter starts the time again", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill(BAD);
++    await min.press("Enter");
++    await page.clock.runFor(4_000);
++    await min.press("Enter");
++    await expect.poll(() => announced(page)).toEqual([FROM, FROM]);
++    await page.clock.runFor(4_000);
++    await expect(region).toHaveText(FROM);
++  });
++
++  test("after it was removed, Enter announces again with text unlike the last", async ({ page }, info) => {
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill(BAD);
++    await min.press("Enter");
++    await expect(region).toHaveText(FROM);
++    await page.clock.runFor(5_100);
++    await expect(region).toHaveText("");
++    await min.press("Enter");
++    await expect.poll(() => announced(page)).toEqual([FROM, FROM]);
++    const [first, second] = await addedText(page);
++    expect(second).not.toBe(first);
++  });
++
++  test("an invalid price in the address is not announced on arrival", async ({ page }, info) => {
++    await open(page, info, `${CATEGORY}?min=${BAD}`);
++    await expect(field(page, info, "min")).toHaveAttribute("aria-invalid", "true");
++    expect(await announced(page)).toEqual([]);
++  });
++
++  test("an old announcement does not come back with the same filters", async ({ page }, info) => {
++    test.skip(isPhone(info), "the phone sheet closes when the address changes");
++    const region = await open(page, info);
++    const min = field(page, info, "min");
++    await min.fill("1200000");
++    await min.press("Enter");
++    await expect(page).toHaveURL(/\?min=1200000$/);
++    await min.fill(BAD);
++    await min.press("Enter");
++    await expect(region).toHaveText(FROM);
++    await page.goBack();
++    await expect(min).toHaveValue("");
++    await page.goForward();
++    await expect(min).toHaveValue("1200000");
++    await expect(region).toHaveText("");
++  });
++});
