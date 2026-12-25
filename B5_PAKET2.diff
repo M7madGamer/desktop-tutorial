@@ -1,0 +1,520 @@
+--- a/apps/web/app/components/plp/ListingView.tsx
++++ b/apps/web/app/components/plp/ListingView.tsx
+@@ -52,9 +52,10 @@
+   const [sheet, setSheet] = useState<{ address: string; path: string } | null>(null);
+   const sheetOpen = sheet !== null;
+   const closeSheet = useCallback(() => setSheet(null), []);
+-  // Opened while results are still loading, the sheet shows the filters asked for, not the old ones,
+-  // so a second choice adds to the first and the form is not rebuilt when the results arrive.
+-  const sheetPage =
++  // The page with the query asked for: while results load, the pending one, not the old one on screen.
++  // The sheet opened meanwhile shows it, and every new sort or filter builds its address from it, so a
++  // second choice adds to the first (B5-4).
++  const askedPage =
+     navigation.location?.pathname === `/${locale}${page.path}`
+       ? { ...page, query: queryFromSearch(navigation.location.search, page.facets.stores) }
+       : page;
+@@ -233,7 +234,7 @@
+             <SlidersHorizontal className="size-4" aria-hidden="true" />
+             {t.filters}
+           </h2>
+-          <FilterPanel data={page} instant idPrefix="side" />
++          <FilterPanel data={page} sort={askedPage.query.sort} instant idPrefix="side" />
+         </aside>
+ 
+         <section aria-label={fill(t.categoryProductsLabel, { name: page.category.name })} aria-busy={busy}>
+@@ -252,11 +253,11 @@
+                 : t.filterButton}
+             </button>
+             <div className="ms-auto min-w-0">
+-              <SortSelect data={page} />
++              <SortSelect data={askedPage} />
+             </div>
+           </div>
+           <div ref={chipsRef} className="mb-3" onClickCapture={onChipClick}>
+-            <ActiveFilters data={page} />
++            <ActiveFilters data={page} asked={askedPage.query} />
+           </div>
+ 
+           {page.products.length === 0 ? (
+@@ -268,7 +269,7 @@
+               <p className="text-base font-bold">{t.noResultsTitle}</p>
+               <p className="mt-1 text-sm text-text-muted">{t.noResultsText}</p>
+               <Link
+-                to={`/${locale}${page.path}${categorySearch({ ...page.query, stores: [], minMajor: null, maxMajor: null })}`}
++                to={`/${locale}${page.path}${categorySearch({ ...askedPage.query, stores: [], minMajor: null, maxMajor: null })}`}
+                 preventScrollReset
+                 className="mt-4 inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-strong"
+                 data-testid="empty-clear-filters"
+@@ -291,7 +292,7 @@
+         </section>
+       </div>
+ 
+-      <FilterSheet data={sheetPage} open={sheetOpen} onClose={closeSheet} />
++      <FilterSheet data={askedPage} open={sheetOpen} onClose={closeSheet} />
+     </div>
+   );
+ }
+--- a/apps/web/app/components/plp/SortSelect.tsx
++++ b/apps/web/app/components/plp/SortSelect.tsx
+@@ -4,35 +4,57 @@
+ import type { CategoryPageData, CategorySort } from "../../demo/types";
+ import { useLocale, useT } from "../../hooks";
+ 
+-/** Sort by price; applies on change (a plain GET form with a button when JavaScript is off). */
++/**
++ * Sort by price; applies on change (a plain GET form with a button when JavaScript is off). `data` holds
++ * the query asked for, also while its results load, so sorting keeps a filter still on its way (B5-4).
++ */
+ export function SortSelect({ data }: { data: CategoryPageData }) {
+   const t = useT();
+   const locale = useLocale();
+   const navigate = useNavigate();
+   const path = `/${locale}${data.path}`;
+-  const options: [CategorySort, string][] = [["default", t.sortDefault], ["price_asc", t.sortPriceAsc], ["price_desc", t.sortPriceDesc]];
++  const options: [CategorySort, string][] = [
++    ["default", t.sortDefault],
++    ["price_asc", t.sortPriceAsc],
++    ["price_desc", t.sortPriceDesc],
++  ];
+   return (
+     <Form method="get" action={path} className="relative flex items-center">
+-      {data.query.stores.map((s) => <input key={s} type="hidden" name="store" value={s} />)}
++      {data.query.stores.map((s) => (
++        <input key={s} type="hidden" name="store" value={s} />
++      ))}
+       {data.query.minMajor !== null && <input type="hidden" name="min" value={data.query.minMajor} />}
+       {data.query.maxMajor !== null && <input type="hidden" name="max" value={data.query.maxMajor} />}
+-      <label htmlFor="plp-sort" className="sr-only">{t.sortLabel}</label>
++      <label htmlFor="plp-sort" className="sr-only">
++        {t.sortLabel}
++      </label>
+       <ArrowUpDown className="pointer-events-none absolute start-3 size-4 text-text-muted" aria-hidden="true" />
+       <select
+         id="plp-sort"
+         name="sort"
+         value={data.query.sort}
+         onChange={(e) => {
+-          void navigate(`${path}${categorySearch({ ...data.query, sort: e.currentTarget.value as CategorySort })}`, { preventScrollReset: true });
++          const target = `${path}${categorySearch({ ...data.query, sort: e.currentTarget.value as CategorySort })}`;
++          // Back to the address the browser is still on (a choice taken back while it loads): no new entry.
++          const replace = target === `${window.location.pathname}${window.location.search}`;
++          void navigate(target, { preventScrollReset: true, replace });
+         }}
+         className="h-11 max-w-full appearance-none truncate rounded-xl border border-border bg-surface pe-8 ps-9 text-sm font-semibold focus:border-primary focus:outline-none"
+         data-testid="plp-sort"
+       >
+-        {options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
++        {options.map(([value, label]) => (
++          <option key={value} value={value}>
++            {label}
++          </option>
++        ))}
+       </select>
+-      <span className="pointer-events-none absolute end-3 text-xs text-text-muted" aria-hidden="true">▾</span>
++      <span className="pointer-events-none absolute end-3 text-xs text-text-muted" aria-hidden="true">
++        ▾
++      </span>
+       <noscript>
+-        <button type="submit" className="ms-2 h-11 rounded-xl border border-border px-3 text-sm font-bold">{t.applyFilters}</button>
++        <button type="submit" className="ms-2 h-11 rounded-xl border border-border px-3 text-sm font-bold">
++          {t.applyFilters}
++        </button>
+       </noscript>
+     </Form>
+   );
+--- a/apps/web/app/components/plp/ActiveFilters.tsx
++++ b/apps/web/app/components/plp/ActiveFilters.tsx
+@@ -8,8 +8,11 @@
+ import { currencyMarker, formatCount } from "../../money";
+ import { Price } from "../Price";
+ 
+-/** Chips for the applied filters, each removable, plus "clear all". The sort is kept. */
+-export function ActiveFilters({ data }: { data: CategoryPageData }) {
++/**
++ * Chips for the applied filters, each removable, plus "clear all". The sort is kept. The links start from
++ * `asked`, the query asked for: while results load it is ahead of the chips on screen (B5-4).
++ */
++export function ActiveFilters({ data, asked }: { data: CategoryPageData; asked: CategoryQuery }) {
+   const t = useT();
+   const locale = useLocale();
+   const { query } = data;
+@@ -29,7 +32,7 @@
+       key: `store-${slug}`,
+       label: name,
+       content: name,
+-      to: href({ ...query, stores: query.stores.filter((s) => s !== slug) }),
++      to: href({ ...asked, stores: asked.stores.filter((s) => s !== slug) }),
+     };
+   });
+   if (query.minMajor !== null || query.maxMajor !== null) {
+@@ -47,7 +50,7 @@
+       key: "price",
+       label,
+       content: withPrices(template, values),
+-      to: href({ ...query, minMajor: null, maxMajor: null }),
++      to: href({ ...asked, minMajor: null, maxMajor: null }),
+     });
+   }
+   return (
+@@ -73,7 +76,7 @@
+         </Link>
+       ))}
+       <Link
+-        to={href({ ...query, stores: [], minMajor: null, maxMajor: null })}
++        to={href({ ...asked, stores: [], minMajor: null, maxMajor: null })}
+         preventScrollReset
+         className="relative inline-flex min-h-9 items-center px-1 text-xs font-bold text-text-muted underline-offset-2 hover:underline before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']"
+         data-testid="clear-filters"
+--- a/apps/web/app/components/plp/FilterPanel.tsx
++++ b/apps/web/app/components/plp/FilterPanel.tsx
+@@ -45,12 +45,15 @@
+  */
+ export function FilterPanel({
+   data,
++  sort = data.query.sort,
+   instant,
+   idPrefix,
+   onApplied,
+   footer,
+ }: {
+   data: CategoryPageData;
++  /** The order asked for, when it is ahead of `data` because its results are still loading (B5-4). */
++  sort?: CategoryQuery["sort"];
+   instant: boolean;
+   idPrefix: string;
+   onApplied?: () => void;
+@@ -73,7 +76,8 @@
+   const navigation = useNavigation();
+   // The phone sheet can be opened while results are loading: it then goes by the pending address (the
+   // query it shows), so a new choice is compared with what was asked for, not with the old page.
+-  const location = !instant && navigation.location?.pathname === path ? navigation.location : currentLocation;
++  const asked = navigation.location?.pathname === path ? navigation.location : currentLocation;
++  const location = instant ? currentLocation : asked;
+   const searchParams = new URLSearchParams(location.search);
+   const urlPrices = { min: searchParams.get("min"), max: searchParams.get("max") };
+   const urlInvalid = invalidPriceFields(urlPrices);
+@@ -169,13 +173,15 @@
+       return;
+     }
+     setNotice(null);
+-    const nextKey = categorySearch(queryFromForm(form, query.sort));
++    const nextKey = categorySearch(queryFromForm(form, sort));
+     const target = `${path}${nextKey}`;
+-    // Applying what the address already says changes nothing: no second history entry, no reload
+-    // (measured 2026-12-17: each repeat added both).
+-    if (target !== `${location.pathname}${location.search}`) {
++    // Applying what was already asked for changes nothing: no second history entry, no reload
++    // (measured 2026-12-17: each repeat added both). Going back to the address the browser is still on
++    // (a choice taken back while it loads) stops that loading, also without an entry (B5-4).
++    if (target !== `${asked.pathname}${asked.search}`) {
+       keepFocus(form, nextKey);
+-      void navigate(target, { preventScrollReset: true });
++      const replace = target === `${window.location.pathname}${window.location.search}`;
++      void navigate(target, { preventScrollReset: true, replace });
+     }
+     onApplied?.();
+   };
+--- a/format-baseline.json
++++ b/format-baseline.json
+@@ -85,10 +85,6 @@
+       "sha256": "d4420fff85acb8f878954da3d76988bf38c7b533c17ce3417abf705105cd7693"
+     },
+     {
+-      "path": "apps/web/app/components/plp/SortSelect.tsx",
+-      "sha256": "79f0ae546d8b7ac2c4a751a670fe8b7a81384e387c757b4d9847dec081990ffe"
+-    },
+-    {
+       "path": "apps/web/app/components/store/StoreView.tsx",
+       "sha256": "267b6278be3c2040fa2bf4bbed4272f3c8e069394c2fa2c1a883a406d152c924"
+     },
+--- /dev/null
++++ b/apps/web/e2e/filter-sort-pending.spec.ts
+@@ -0,0 +1,287 @@
++// B5-4: a sort or filter chosen while earlier results are still loading adds to what was asked for
++// before; it does not go back to the page still on screen. Every test checks the address, the request
++// the results came from, and the products shown, on phone and desktop.
++import { expect, test, type Page, type Route, type TestInfo } from "@playwright/test";
++
++const CATEGORY = "/ar/c/electronics";
++const STORE = "madar-electronics";
++/** Above every demo price: nothing matches. */
++const NOTHING = 999_999_999;
++
++const isPhone = (info: TestInfo) => info.project.name === "mobile";
++const menu = (page: Page) => page.getByTestId("plp-sort");
++const products = (page: Page) =>
++  page
++    .getByTestId("plp-grid")
++    .locator("> li")
++    .evaluateAll((items) => items.map((li) => li.getAttribute("data-product")));
++/** The position in the session history; every new entry adds one. */
++const position = (page: Page) => page.evaluate(() => (history.state as { idx: number }).idx);
++
++/** Opens the listing; from then on its data requests wait until they are released. */
++async function open(page: Page, search = "") {
++  await page.goto(`${CATEGORY}${search}`, { waitUntil: "networkidle" });
++  const held: Route[] = [];
++  const asked: string[] = [];
++  await page.route("**/*.data*", (route) => {
++    const url = new URL(route.request().url());
++    url.searchParams.delete("_routes");
++    held.push(route);
++    asked.push(`${url.pathname.replace(/\.data$/, "")}${url.search}`);
++  });
++  return {
++    asked,
++    /** The latest request is for this query; it is on its way, so the page is loading. */
++    async sent(count: number, query: string) {
++      await expect.poll(() => asked.length).toBe(count);
++      expect(asked.at(-1)).toBe(`${CATEGORY}${query}`);
++      await expect(page.getByTestId("category-page").locator("section[aria-busy=true]")).toHaveCount(1);
++    },
++    // A request that a newer choice has cancelled can no longer be continued.
++    release: (i: number) => held[i]!.continue().catch(() => undefined),
++    async releaseAll() {
++      for (const route of held) await route.continue().catch(() => undefined);
++    },
++  };
++}
++type Data = Awaited<ReturnType<typeof open>>;
++
++/** What a visitor who opens this address gets, without any earlier page. */
++async function fresh(page: Page, query: string) {
++  const other = await page.context().newPage();
++  await other.goto(`${CATEGORY}${query}`);
++  const ids = await products(other);
++  await other.close();
++  return ids;
++}
++
++/** The page has come to rest on this query: address, last request, products, menu and filter form. */
++async function settled(page: Page, data: Data, query: string) {
++  await expect(page).toHaveURL((url) => `${url.pathname}${url.search}` === `${CATEGORY}${query}`);
++  await expect(page.getByTestId("category-page").locator("section[aria-busy=false]")).toHaveCount(1);
++  expect(data.asked.at(-1)).toBe(`${CATEGORY}${query}`);
++  const params = new URLSearchParams(query);
++  expect(await products(page)).toEqual(await fresh(page, query));
++  await expect(menu(page)).toHaveValue(params.get("sort") ?? "default");
++  for (const name of ["min", "max"])
++    await expect(page.locator(`#side-price-${name}`)).toHaveValue(params.get(name) ?? "");
++  await expect(page.locator(`#side-store-${STORE}`)).toBeChecked({ checked: params.getAll("store").includes(STORE) });
++}
++
++type Choice = { min?: number | null; max?: number | null; store?: boolean };
++/** Applies filters: on desktop in the sidebar (a store applies at once), on a phone in the sheet. */
++async function filter(page: Page, info: TestInfo, { min, max, store }: Choice) {
++  const side = isPhone(info) ? "sheet" : "side";
++  if (isPhone(info)) await page.getByTestId("open-filters").tap();
++  if (min !== undefined) await page.locator(`#${side}-price-min`).fill(min === null ? "" : String(min));
++  if (max !== undefined) await page.locator(`#${side}-price-max`).fill(max === null ? "" : String(max));
++  if (store !== undefined) await page.locator(`label[for="${side}-store-${STORE}"]`).click();
++  if (isPhone(info)) {
++    await page.getByTestId("sheet-apply").tap();
++    await expect(page.getByTestId("filter-sheet")).toBeHidden();
++  } else if (store === undefined) await page.getByTestId("side-apply-price").click();
++}
++
++test.describe("B5-4: sorting while a filter is loading", () => {
++  test("the price filter is kept", async ({ page }, info) => {
++    const data = await open(page);
++    const start = await position(page);
++    await filter(page, info, { min: 300_000 });
++    await data.sent(1, "?min=300000");
++    await menu(page).selectOption("price_asc");
++    await data.sent(2, "?sort=price_asc&min=300000");
++    // The menu shows the choice at once, not the order of the page still on screen.
++    await expect(menu(page)).toHaveValue("price_asc");
++    await data.releaseAll();
++    await settled(page, data, "?sort=price_asc&min=300000");
++    expect(await position(page)).toBe(start + 1);
++  });
++
++  test("a store and both prices are all kept", async ({ page }, info) => {
++    const data = await open(page, `?store=${STORE}`);
++    await filter(page, info, { min: 300_000, max: 2_200_000 });
++    await data.sent(1, `?store=${STORE}&min=300000&max=2200000`);
++    await menu(page).selectOption("price_desc");
++    await data.sent(2, `?sort=price_desc&store=${STORE}&min=300000&max=2200000`);
++    await data.releaseAll();
++    await settled(page, data, `?sort=price_desc&store=${STORE}&min=300000&max=2200000`);
++  });
++
++  test("a store just ticked is kept", async ({ page }, info) => {
++    const data = await open(page);
++    await filter(page, info, { store: true });
++    await data.sent(1, `?store=${STORE}`);
++    await menu(page).selectOption("price_asc");
++    await data.sent(2, `?sort=price_asc&store=${STORE}`);
++    await data.releaseAll();
++    await settled(page, data, `?sort=price_asc&store=${STORE}`);
++  });
++
++  test("a filter just removed stays removed", async ({ page }) => {
++    const data = await open(page, "?min=300000");
++    await page.getByTestId("active-filter").click();
++    await data.sent(1, "");
++    await menu(page).selectOption("price_asc");
++    await data.sent(2, "?sort=price_asc");
++    await data.releaseAll();
++    await settled(page, data, "?sort=price_asc");
++  });
++
++  for (const [name, order] of [
++    ["the older answer comes last", [1, 0]],
++    ["the older answer comes first", [0, 1]],
++  ] as const)
++    test(`an old answer does not replace the new results: ${name}`, async ({ page }, info) => {
++      const data = await open(page);
++      await filter(page, info, { min: 300_000 });
++      await data.sent(1, "?min=300000");
++      await menu(page).selectOption("price_asc");
++      await data.sent(2, "?sort=price_asc&min=300000");
++      for (const i of order) await data.release(i);
++      await settled(page, data, "?sort=price_asc&min=300000");
++      expect(data.asked).toHaveLength(2);
++    });
++});
++
++test.describe("B5-4: filtering while a new order is loading", () => {
++  test("the order is kept with a price filter", async ({ page }, info) => {
++    const data = await open(page);
++    await menu(page).selectOption("price_asc");
++    await data.sent(1, "?sort=price_asc");
++    await filter(page, info, { min: 300_000 });
++    await data.sent(2, "?sort=price_asc&min=300000");
++    await data.releaseAll();
++    await settled(page, data, "?sort=price_asc&min=300000");
++  });
++
++  test("the order is kept when a filter is removed", async ({ page }) => {
++    const data = await open(page, `?store=${STORE}&min=300000`);
++    await menu(page).selectOption("price_asc");
++    await data.sent(1, `?sort=price_asc&store=${STORE}&min=300000`);
++    await page.getByTestId("active-filter").last().click();
++    await data.sent(2, `?sort=price_asc&store=${STORE}`);
++    await data.releaseAll();
++    await settled(page, data, `?sort=price_asc&store=${STORE}`);
++  });
++
++  test("the order is kept when all filters are cleared", async ({ page }) => {
++    const data = await open(page, "?min=300000");
++    await menu(page).selectOption("price_asc");
++    await data.sent(1, "?sort=price_asc&min=300000");
++    await page.getByTestId("clear-filters").click();
++    await data.sent(2, "?sort=price_asc");
++    await data.releaseAll();
++    await settled(page, data, "?sort=price_asc");
++  });
++
++  test("the order is kept when the empty result's filters are cleared", async ({ page }) => {
++    const data = await open(page, `?min=${NOTHING}`);
++    await menu(page).selectOption("price_asc");
++    await data.sent(1, `?sort=price_asc&min=${NOTHING}`);
++    await page.getByTestId("empty-clear-filters").click();
++    await data.sent(2, "?sort=price_asc");
++    await data.releaseAll();
++    await settled(page, data, "?sort=price_asc");
++  });
++});
++
++test.describe("B5-4: the last choice counts", () => {
++  test("filter, sort, filter, sort in a row", async ({ page }, info) => {
++    const data = await open(page);
++    const start = await position(page);
++    await filter(page, info, { min: 300_000 });
++    await data.sent(1, "?min=300000");
++    await menu(page).selectOption("price_asc");
++    await data.sent(2, "?sort=price_asc&min=300000");
++    await filter(page, info, { min: 400_000, max: 2_200_000 });
++    await data.sent(3, "?sort=price_asc&min=400000&max=2200000");
++    await menu(page).selectOption("price_desc");
++    await data.sent(4, "?sort=price_desc&min=400000&max=2200000");
++    await data.releaseAll();
++    await settled(page, data, "?sort=price_desc&min=400000&max=2200000");
++    expect(await position(page)).toBe(start + 1);
++  });
++
++  test("a sort taken back while loading: no filter lost, no history entry", async ({ page }) => {
++    const data = await open(page, "?min=300000");
++    const start = await position(page);
++    await menu(page).selectOption("price_asc");
++    await data.sent(1, "?sort=price_asc&min=300000");
++    await menu(page).selectOption("default");
++    await data.sent(2, "?min=300000");
++    await data.releaseAll();
++    await settled(page, data, "?min=300000");
++    expect(await position(page)).toBe(start);
++  });
++
++  test("a filter taken back while loading is not applied, no history entry", async ({ page }, info) => {
++    const data = await open(page, "?sort=price_asc");
++    const start = await position(page);
++    await filter(page, info, { min: 300_000 });
++    await data.sent(1, "?sort=price_asc&min=300000");
++    await filter(page, info, { min: null });
++    await data.sent(2, "?sort=price_asc");
++    await data.releaseAll();
++    await settled(page, data, "?sort=price_asc");
++    expect(await position(page)).toBe(start);
++  });
++});
++
++test.describe("B5-4: history and ordinary use", () => {
++  test("back and forward go through the queries that were reached, once each", async ({ page }, info) => {
++    const data = await open(page);
++    await filter(page, info, { min: 300_000 });
++    await data.sent(1, "?min=300000");
++    await menu(page).selectOption("price_asc");
++    await data.sent(2, "?sort=price_asc&min=300000");
++    await data.releaseAll();
++    await settled(page, data, "?sort=price_asc&min=300000");
++    await page.goBack();
++    await expect.poll(() => data.asked.length).toBe(3);
++    await data.release(2);
++    await settled(page, data, "");
++    await page.goForward();
++    await expect.poll(() => data.asked.length).toBe(4);
++    await data.release(3);
++    await settled(page, data, "?sort=price_asc&min=300000");
++  });
++
++  test("sorting while going back keeps the entry gone back to", async ({ page }) => {
++    const data = await open(page, "?min=300000");
++    const start = await position(page);
++    await menu(page).selectOption("price_asc");
++    await data.sent(1, "?sort=price_asc&min=300000");
++    await data.release(0);
++    await settled(page, data, "?sort=price_asc&min=300000");
++    await page.goBack();
++    await data.sent(2, "?min=300000");
++    await expect(menu(page)).toHaveValue("default");
++    await menu(page).selectOption("price_asc");
++    await data.sent(3, "?sort=price_asc&min=300000");
++    await data.releaseAll();
++    await settled(page, data, "?sort=price_asc&min=300000");
++    expect(await position(page)).toBe(start + 1);
++    await page.goBack();
++    await expect.poll(() => data.asked.length).toBe(4);
++    await data.release(3);
++    await settled(page, data, "?min=300000");
++  });
++
++  test("one choice at a time: each adds to the last and makes one entry", async ({ page }, info) => {
++    const data = await open(page);
++    const start = await position(page);
++    await menu(page).selectOption("price_desc");
++    await data.sent(1, "?sort=price_desc");
++    await data.release(0);
++    await settled(page, data, "?sort=price_desc");
++    await filter(page, info, { min: 300_000 });
++    await data.sent(2, "?sort=price_desc&min=300000");
++    await data.release(1);
++    await settled(page, data, "?sort=price_desc&min=300000");
++    await menu(page).selectOption("price_asc");
++    await data.sent(3, "?sort=price_asc&min=300000");
++    await data.release(2);
++    await settled(page, data, "?sort=price_asc&min=300000");
++    expect(await position(page)).toBe(start + 3);
++  });
++});
