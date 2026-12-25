@@ -1,0 +1,681 @@
+--- a/apps/web/app/root.tsx
++++ b/apps/web/app/root.tsx
+@@ -8,6 +8,7 @@
+   useParams,
+   useRouteLoaderData,
+   type LinksFunction,
++  type ShouldRevalidateFunctionArgs,
+ } from "react-router";
+ import type { Route } from "./+types/root";
+ import { useFocusUnobscured } from "./focus-unobscured";
+@@ -22,6 +23,17 @@
+   return { siteIndexing };
+ }
+ 
++// The indexing state does not depend on the address. Without this a filter request also asked for it, and
++// when that request failed the whole site gave way to the error page below (B5-5).
++export function shouldRevalidate({
++  currentUrl,
++  nextUrl,
++  formMethod,
++  defaultShouldRevalidate,
++}: ShouldRevalidateFunctionArgs) {
++  return formMethod === undefined && currentUrl.pathname === nextUrl.pathname ? false : defaultShouldRevalidate;
++}
++
+ /** The locale always comes from the URL during render (I18N_RTL_GUIDE.md §3.5). */
+ function useUrlLocale(): Locale {
+   const { locale } = useParams();
+--- a/apps/web/app/routes/category.tsx
++++ b/apps/web/app/routes/category.tsx
+@@ -8,7 +8,7 @@
+ import { formatCount } from "../money";
+ import { NOINDEX, alternateLinks } from "../seo";
+ import { NotFoundView } from "../components/NotFoundView";
+-import { ListingView } from "../components/plp/ListingView";
++import { ListingRoute, loadListing } from "../components/plp/ListingRoute";
+ 
+ // Category listing: server-rendered (STOREFRONT.md §2). The first, unfiltered page is indexable;
+ // sorted or filtered views are noindex with the plain category URL as canonical. DEMO data
+@@ -22,6 +22,11 @@
+   return { locale: params.locale, origin: publicOrigin, page, hasParams: url.search !== "" };
+ }
+ 
++/** In the browser only: a failed request keeps the listing on the page (B5-5). */
++export function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
++  return loadListing(serverLoader);
++}
++
+ // Temporary cache exception until CDN purge is verified (cache-policy.ts, STOREFRONT.md §5.3);
+ // the same headers go with the HTML, the `.data` response and the 404.
+ export function headers() {
+@@ -36,9 +41,16 @@
+     const t = messages[isLocale(params.locale) ? params.locale : "ar"];
+     return [{ title: `${t.notFoundTitle} · ${t.siteName}` }, NOINDEX];
+   }
++  if ("failed" in loaderData) {
++    const t = messages[isLocale(params.locale) ? params.locale : "ar"];
++    return [{ title: `${t.errorTitle} · ${t.siteName}` }, NOINDEX];
++  }
+   const { page, locale, origin, hasParams } = loaderData;
+   const t = messages[locale];
+-  const description = fill(t.categoryMetaDescription, { name: page.category.name, count: formatCount(page.total, locale) });
++  const description = fill(t.categoryMetaDescription, {
++    name: page.category.name,
++    count: formatCount(page.total, locale),
++  });
+   return [
+     { title: `${page.category.name} · ${t.siteName}` },
+     { name: "description", content: description },
+@@ -56,5 +68,5 @@
+ }
+ 
+ export default function CategoryRoute({ loaderData }: Route.ComponentProps) {
+-  return <ListingView page={loaderData.page} locale={loaderData.locale} origin={loaderData.origin} />;
++  return <ListingRoute data={loaderData} />;
+ }
+--- a/apps/web/app/routes/collection.tsx
++++ b/apps/web/app/routes/collection.tsx
+@@ -8,7 +8,7 @@
+ import { formatCount } from "../money";
+ import { NOINDEX, alternateLinks } from "../seo";
+ import { NotFoundView } from "../components/NotFoundView";
+-import { ListingView } from "../components/plp/ListingView";
++import { ListingRoute, loadListing } from "../components/plp/ListingRoute";
+ 
+ // Curated collection (STOREFRONT.md §2, home: "curated collections (admin-managed)"): an editorial
+ // list, the same for every visitor, shown with the category listing's sort and filters. The
+@@ -23,6 +23,11 @@
+   return { locale: params.locale, origin: publicOrigin, page, hasParams: url.search !== "" };
+ }
+ 
++/** In the browser only: a failed request keeps the listing on the page (B5-5). */
++export function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
++  return loadListing(serverLoader);
++}
++
+ // Temporary cache exception until CDN purge is verified (cache-policy.ts, STOREFRONT.md §5.3);
+ // the same headers go with the HTML, the `.data` response and the 404.
+ export function headers() {
+@@ -37,9 +42,16 @@
+     const t = messages[isLocale(params.locale) ? params.locale : "ar"];
+     return [{ title: `${t.notFoundTitle} · ${t.siteName}` }, NOINDEX];
+   }
++  if ("failed" in loaderData) {
++    const t = messages[isLocale(params.locale) ? params.locale : "ar"];
++    return [{ title: `${t.errorTitle} · ${t.siteName}` }, NOINDEX];
++  }
+   const { page, locale, origin, hasParams } = loaderData;
+   const t = messages[locale];
+-  const description = fill(t.categoryMetaDescription, { name: page.category.name, count: formatCount(page.total, locale) });
++  const description = fill(t.categoryMetaDescription, {
++    name: page.category.name,
++    count: formatCount(page.total, locale),
++  });
+   return [
+     { title: `${page.category.name} · ${t.siteName}` },
+     { name: "description", content: description },
+@@ -57,5 +69,5 @@
+ }
+ 
+ export default function CollectionRoute({ loaderData }: Route.ComponentProps) {
+-  return <ListingView page={loaderData.page} locale={loaderData.locale} origin={loaderData.origin} />;
++  return <ListingRoute data={loaderData} />;
+ }
+--- /dev/null
++++ b/apps/web/app/components/plp/ListingRoute.tsx
+@@ -0,0 +1,42 @@
++import { useState } from "react";
++import { isRouteErrorResponse, useLocation } from "react-router";
++import type { CategoryPageData } from "../../demo/types";
++import { useT } from "../../hooks";
++import type { Locale } from "../../i18n";
++import { ListingView } from "./ListingView";
++
++type Loaded = { locale: Locale; origin: string; page: CategoryPageData };
++type Failed = { failed: true };
++
++/**
++ * B5-5: a listing request that fails in the browser (connection lost, server error) is an answer too, so
++ * the page stays and can say so. "Not found" and redirects keep their own way.
++ */
++export async function loadListing<T>(serverLoader: () => Promise<T>): Promise<T | Failed> {
++  try {
++    return await serverLoader();
++  } catch (error) {
++    if (error instanceof Response || (isRouteErrorResponse(error) && error.status === 404)) throw error;
++    return { failed: true };
++  }
++}
++
++/** The listing of a category or collection; after a failed request, the last one loaded, marked as failed. */
++export function ListingRoute({ data }: { data: Loaded | Failed }) {
++  const t = useT();
++  const { pathname } = useLocation();
++  const [last, setLast] = useState<Loaded | null>("failed" in data ? null : data);
++  if (!("failed" in data) && data !== last) setLast(data);
++  const shown = "failed" in data ? last : data;
++  // Another listing failed and nothing of it was ever loaded: there is nothing to keep.
++  if (shown === null || pathname !== `/${shown.locale}${shown.page.path}`)
++    return <p className="mx-auto max-w-7xl px-4 py-16 text-center lg:px-6">{t.errorTitle}</p>;
++  return (
++    <ListingView
++      page={shown.page}
++      locale={shown.locale}
++      origin={shown.origin}
++      failure={"failed" in data ? data : null}
++    />
++  );
++}
+--- a/apps/web/app/components/plp/ListingView.tsx
++++ b/apps/web/app/components/plp/ListingView.tsx
+@@ -1,6 +1,6 @@
+ import { SlidersHorizontal } from "lucide-react";
+-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+-import { Link, useLocation, useNavigation } from "react-router";
++import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
++import { Link, useLocation, useNavigate, useNavigation } from "react-router";
+ import { categorySearch, parsePriceInput, priceRange } from "../../category-query";
+ import type { CategoryPageData, CategoryQuery } from "../../demo/types";
+ import { fill, messages, type Locale } from "../../i18n";
+@@ -39,10 +39,30 @@
+  * Product listing view shared by the category and collection pages: sort, filters (sheet on phones,
+  * sidebar on desktop), applied-filter chips and the card grid.
+  */
+-export function ListingView({ page, locale, origin }: { page: CategoryPageData; locale: Locale; origin: string }) {
++export function ListingView({
++  page: loaded,
++  locale,
++  origin,
++  failure = null,
++}: {
++  page: CategoryPageData;
++  locale: Locale;
++  origin: string;
++  /** Set when the results for the current address could not be loaded; a new object for each failure. */
++  failure?: object | null;
++}) {
+   const t = messages[locale];
++  const navigate = useNavigate();
+   const navigation = useNavigation();
+   const location = useLocation();
++  // B5-5: after a failed request the filters and the sort are those of the address, so nothing chosen is
++  // lost; the products are left out, because the old ones do not answer the new filters.
++  const page = useMemo(() => {
++    if (failure === null) return loaded;
++    const query = queryFromSearch(location.search, loaded.facets.stores);
++    const filtered = query.stores.length > 0 || query.minMajor !== null || query.maxMajor !== null;
++    return { ...loaded, query, filtered, products: [], failed: true };
++  }, [loaded, failure, location.search]);
+   const busy = navigation.state === "loading" && navigation.location.pathname === `/${locale}${page.path}`;
+ 
+   // The address the user is heading to: the pending one while a navigation runs, else the current one.
+@@ -94,6 +114,21 @@
+       stop: () => document.removeEventListener("focusin", onFocusIn),
+     };
+   };
++  // B5-5: the button goes away when the results arrive; focus then goes where it goes for "clear filters".
++  const retry = (button: HTMLButtonElement) => {
++    dropChipFocus();
++    const onFocusIn = (ev: FocusEvent) => {
++      if (ev.target !== button) dropChipFocus();
++    };
++    document.addEventListener("focusin", onFocusIn);
++    chipFocus.current = {
++      index: -1,
++      search: appliedSearch,
++      keyboard: button.matches(":focus-visible"),
++      stop: () => document.removeEventListener("focusin", onFocusIn),
++    };
++    void navigate(`${location.pathname}${location.search}`, { replace: true, preventScrollReset: true });
++  };
+   // A layout effect: focus is given back in the same React commit that removed the control, so it is
+   // never on <body> where the browser or assistive technology could see it.
+   useLayoutEffect(() => {
+@@ -166,9 +201,16 @@
+     document.getElementById("plp-sort")?.focus();
+   }, [sheetOpen]);
+   const activeCount = page.query.stores.length + (page.query.minMajor !== null || page.query.maxMajor !== null ? 1 : 0);
+-  const count = page.filtered
+-    ? fill(t.resultsCount, { count: formatCount(page.products.length, locale), total: formatCount(page.total, locale) })
+-    : fill(t.itemsCount, { count: formatCount(page.total, locale) });
++  // B5-5: a failure is announced in the same place and the same way as a count, also when it repeats.
++  const count =
++    failure !== null
++      ? t.errorTitle
++      : page.filtered
++        ? fill(t.resultsCount, {
++            count: formatCount(page.products.length, locale),
++            total: formatCount(page.total, locale),
++          })
++        : fill(t.itemsCount, { count: formatCount(page.total, locale) });
+ 
+   // B5: a live region speaks only when its content changes, so results with the same count as before
+   // would arrive in silence. `repeats` then gives the count a new node; every second one ends in a
+@@ -260,7 +302,22 @@
+             <ActiveFilters data={page} asked={askedPage.query} />
+           </div>
+ 
+-          {page.products.length === 0 ? (
++          {failure !== null ? (
++            <div
++              className={`rounded-2xl border border-dashed border-border bg-surface px-4 py-12 text-center ${busy ? "opacity-60 transition-opacity" : ""}`}
++              data-testid="plp-error"
++            >
++              <p className="text-base font-bold">{t.errorTitle}</p>
++              <button
++                type="button"
++                onClick={(e) => retry(e.currentTarget)}
++                className="mt-4 inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-strong"
++                data-testid="plp-retry"
++              >
++                {t.retry}
++              </button>
++            </div>
++          ) : page.products.length === 0 ? (
+             <div
+               className={`rounded-2xl border border-dashed border-border bg-surface px-4 py-12 text-center ${busy ? "opacity-60 transition-opacity" : ""}`}
+               data-testid="plp-empty"
+--- a/apps/web/app/components/plp/FilterPanel.tsx
++++ b/apps/web/app/components/plp/FilterPanel.tsx
+@@ -51,7 +51,8 @@
+   onApplied,
+   footer,
+ }: {
+-  data: CategoryPageData;
++  /** `failed`: the results of this query could not be loaded (B5-5). */
++  data: CategoryPageData & { failed?: boolean };
+   /** The order asked for, when it is ahead of `data` because its results are still loading (B5-4). */
+   sort?: CategoryQuery["sort"];
+   instant: boolean;
+@@ -178,7 +179,8 @@
+     // Applying what was already asked for changes nothing: no second history entry, no reload
+     // (measured 2026-12-17: each repeat added both). Going back to the address the browser is still on
+     // (a choice taken back while it loads) stops that loading, also without an entry (B5-4).
+-    if (target !== `${asked.pathname}${asked.search}`) {
++    // After a failed request the same filters are asked for again (B5-5).
++    if (target !== `${asked.pathname}${asked.search}` || (data.failed === true && idle)) {
+       keepFocus(form, nextKey);
+       const replace = target === `${window.location.pathname}${window.location.search}`;
+       void navigate(target, { preventScrollReset: true, replace });
+--- a/apps/web/e2e/filter-results-a11y.spec.ts
++++ b/apps/web/e2e/filter-results-a11y.spec.ts
+@@ -190,7 +190,8 @@
+     } else {
+       await page.locator('[data-testid="side-filters"] nav a:not([aria-current])').first().click();
+     }
+-    await expect.poll(data.count).toBe(2);
++    // The filter, then the other listing and the site's navigation (two requests since B5-5).
++    await expect.poll(data.count).toBe(3);
+     await expect(grid(page)).not.toHaveClass(DIMMED);
+     await page.clock.runFor(10_000);
+     expect(await heard(page)).toEqual([]);
+--- /dev/null
++++ b/apps/web/e2e/filter-error.spec.ts
+@@ -0,0 +1,349 @@
++// B5-5: a listing request that fails keeps the page, its filters and its sort, says so, and can be tried
++// again. Phone and desktop. The DOM signals an assistive technology listens to are checked; this is not a
++// screen reader test.
++import { expect, test, type Locator, type Page, type Route, type TestInfo } from "@playwright/test";
++
++const CATEGORY = "/ar/c/electronics";
++const STORE = "madar-electronics";
++const ERROR = "حدث خطأ";
++const LOADING = "جارٍ التحميل…";
++
++const isPhone = (info: TestInfo) => info.project.name === "mobile";
++const count = (page: Page) => page.getByTestId("plp-count");
++const error = (page: Page) => page.getByTestId("plp-error");
++const retry = (page: Page) => page.getByTestId("plp-retry");
++const menu = (page: Page) => page.getByTestId("plp-sort");
++const grid = (page: Page) => page.getByTestId("plp-grid");
++const products = (page: Page) =>
++  grid(page)
++    .locator("> li")
++    .evaluateAll((items) => items.map((li) => li.getAttribute("data-product")));
++/** The position in the session history; every new entry adds one. */
++const position = (page: Page) => page.evaluate(() => (history.state as { idx: number }).idx);
++const heading = (page: Page) => page.getByRole("banner");
++
++const lost = (route: Route) => route.abort();
++const broken = (route: Route) => route.fulfill({ status: 500, body: "" });
++/** The app's own answer when a loader throws: a response React Router encoded itself. */
++const thrown = (route: Route) =>
++  route.fulfill({
++    status: 500,
++    headers: { "Content-Type": "text/x-script; charset=utf-8", "X-Remix-Response": "yes" },
++    body: '[{"_1":2},"routes/category",{"_3":4},"error",["ErrorResponse",-5,5,6],500,"Internal Server Error"]\n',
++  });
++
++type Said = Window & { said: string[] };
++
++/** Opens a page; its later data requests are answered by `data.answer`, or pass when that is null. */
++async function open(page: Page, url: string) {
++  await page.goto(url, { waitUntil: "networkidle" });
++  const asked: string[] = [];
++  const data = { asked, answer: null as ((route: Route) => Promise<void>) | null };
++  await page.route("**/*.data*", (route) => {
++    const at = new URL(route.request().url());
++    at.searchParams.delete("_routes");
++    asked.push(`${at.pathname.replace(/\.data$/, "")}${at.search}`);
++    return data.answer === null ? route.continue() : data.answer(route);
++  });
++  await page.evaluate(() => {
++    const said: string[] = [];
++    (window as unknown as Said).said = said;
++    const region = document.querySelector('[data-testid="plp-count"]');
++    if (region === null) return;
++    new MutationObserver((records) => {
++      for (const r of records) {
++        if (r.type === "characterData") said.push(r.target.textContent ?? "");
++        else for (const node of r.addedNodes) said.push(node.textContent ?? "");
++      }
++    }).observe(region, { childList: true, characterData: true, subtree: true });
++  });
++  return data;
++}
++type Data = Awaited<ReturnType<typeof open>>;
++/** Every text put into the count's live region, the way a screen reader is told of it. */
++const said = (page: Page) => page.evaluate(() => (window as unknown as Said).said);
++
++/** Applies a minimum price: in the sidebar with Enter, or on a phone in the sheet (which closes). */
++async function applyMin(page: Page, info: TestInfo, value: number) {
++  if (isPhone(info)) {
++    await page.getByTestId("open-filters").tap();
++    await page.locator("#sheet-price-min").fill(String(value));
++    await page.getByTestId("sheet-apply").tap();
++    await expect(page.getByTestId("filter-sheet")).toBeHidden();
++  } else {
++    await page.locator("#side-price-min").fill(String(value));
++    await page.locator("#side-price-min").press("Enter");
++  }
++}
++
++/** The failed state: the site and every choice are still there, no old product is. */
++async function failed(page: Page, data: Data, query: string) {
++  await expect(error(page)).toBeVisible();
++  await expect(page).toHaveURL((url) => `${url.pathname}${url.search}` === `${CATEGORY}${query}`);
++  expect(data.asked.at(-1)).toBe(`${CATEGORY}${query}`);
++  await expect(error(page)).toContainText(ERROR);
++  await expect(retry(page)).toBeVisible();
++  await expect(heading(page)).toBeVisible();
++  await expect(grid(page)).toHaveCount(0);
++  await expect(page.getByTestId("plp-empty")).toHaveCount(0);
++  await choices(page, query);
++}
++
++/** The sort menu, the filter form and the chips show this query. */
++async function choices(page: Page, query: string) {
++  const params = new URLSearchParams(query);
++  await expect(menu(page)).toHaveValue(params.get("sort") ?? "default");
++  for (const name of ["min", "max"])
++    await expect(page.locator(`#side-price-${name}`)).toHaveValue(params.get(name) ?? "");
++  await expect(page.locator(`#side-store-${STORE}`)).toBeChecked({ checked: params.getAll("store").includes(STORE) });
++  const price = params.has("min") || params.has("max") ? 1 : 0;
++  await expect(page.getByTestId("active-filter")).toHaveCount(params.getAll("store").length + price);
++}
++
++/** The results are those a visitor who opens this address gets, and the error is gone. */
++async function loaded(page: Page, data: Data, query: string) {
++  await expect(error(page)).toHaveCount(0);
++  await expect(grid(page)).toBeVisible();
++  await expect(page).toHaveURL((url) => `${url.pathname}${url.search}` === `${CATEGORY}${query}`);
++  expect(data.asked.at(-1)).toBe(`${CATEGORY}${query}`);
++  const other = await page.context().newPage();
++  await other.goto(`${CATEGORY}${query}`);
++  const ids = await products(other);
++  await other.close();
++  expect(await products(page)).toEqual(ids);
++  await choices(page, query);
++}
++
++/** Presses the retry button from the keyboard. */
++async function pressRetry(page: Page) {
++  await retry(page).focus();
++  await page.keyboard.press("Enter");
++}
++
++const focusIs = (target: Locator) => expect(target).toBeFocused();
++
++test.describe("B5-5: a failed request keeps the page and the choices", () => {
++  for (const [name, answer] of [
++    ["the connection is lost", lost],
++    ["the server answers 500", broken],
++    ["the app's own error", thrown],
++  ] as const)
++    test(`${name}: site, filters, sort and chips stay, old products do not`, async ({ page }, info) => {
++      const data = await open(page, `${CATEGORY}?sort=price_asc&store=${STORE}`);
++      data.answer = answer;
++      await applyMin(page, info, 300_000);
++      await failed(page, data, `?sort=price_asc&store=${STORE}&min=300000`);
++      await expect(page).toHaveTitle(new RegExp(`^${ERROR}`));
++      // Focus stays where the visitor was working.
++      await focusIs(isPhone(info) ? page.getByTestId("open-filters") : page.locator("#side-price-min"));
++    });
++
++  test("a sort that fails stays chosen, with the filters", async ({ page }) => {
++    const data = await open(page, `${CATEGORY}?min=300000`);
++    data.answer = lost;
++    await menu(page).selectOption("price_desc");
++    await failed(page, data, "?sort=price_desc&min=300000");
++  });
++
++  test("filters, sort and chips still work after a failure and add to it", async ({ page }, info) => {
++    const data = await open(page, CATEGORY);
++    data.answer = lost;
++    await applyMin(page, info, 300_000);
++    await failed(page, data, "?min=300000");
++    await menu(page).selectOption("price_asc");
++    await expect(page).toHaveURL(/sort=price_asc/);
++    await failed(page, data, "?sort=price_asc&min=300000");
++    data.answer = null;
++    await applyMin(page, info, 400_000);
++    await loaded(page, data, "?sort=price_asc&min=400000");
++    data.answer = lost;
++    await menu(page).selectOption("price_desc");
++    await failed(page, data, "?sort=price_desc&min=400000");
++    data.answer = null;
++    await page.getByTestId("active-filter").click();
++    await loaded(page, data, "?sort=price_desc");
++  });
++
++  test("a collection behaves the same", async ({ page }, info) => {
++    const data = await open(page, "/ar/collections/for-you");
++    data.answer = lost;
++    await applyMin(page, info, 300_000);
++    await expect(error(page)).toBeVisible();
++    await expect(heading(page)).toBeVisible();
++    await expect(page.locator("#side-price-min")).toHaveValue("300000");
++    data.answer = null;
++    await pressRetry(page);
++    await expect(grid(page)).toBeVisible();
++    await expect(page).toHaveURL(/\/collections\/for-you\?min=300000$/);
++  });
++
++  test("back and forward after a failure load the results", async ({ page }, info) => {
++    const data = await open(page, CATEGORY);
++    data.answer = lost;
++    await applyMin(page, info, 300_000);
++    await failed(page, data, "?min=300000");
++    data.answer = null;
++    await page.goBack();
++    await loaded(page, data, "");
++    await page.goForward();
++    await loaded(page, data, "?min=300000");
++  });
++});
++
++test.describe("B5-5: trying again", () => {
++  test("the same address is asked, the results come, no history entry is added", async ({ page }, info) => {
++    const data = await open(page, `${CATEGORY}?sort=price_asc`);
++    data.answer = lost;
++    await applyMin(page, info, 300_000);
++    await failed(page, data, "?sort=price_asc&min=300000");
++    const at = await position(page);
++    const requests = data.asked.length;
++    data.answer = null;
++    await pressRetry(page);
++    await loaded(page, data, "?sort=price_asc&min=300000");
++    expect(data.asked).toHaveLength(requests + 1);
++    expect(await position(page)).toBe(at);
++    // The button is gone; focus is on a visible control, not lost.
++    await focusIs(isPhone(info) ? page.getByTestId("open-filters") : menu(page));
++  });
++
++  test("failing again: focus stays on the button, every failure is announced once", async ({ page }, info) => {
++    const data = await open(page, CATEGORY);
++    const at = await position(page);
++    data.answer = lost;
++    await applyMin(page, info, 300_000);
++    await failed(page, data, "?min=300000");
++    for (const times of [2, 3]) {
++      await pressRetry(page);
++      await expect.poll(async () => (await said(page)).length).toBe(times);
++      await focusIs(retry(page));
++    }
++    const texts = await said(page);
++    expect(texts.map((s) => s.trim())).toEqual([ERROR, ERROR, ERROR]);
++    // A screen reader may drop a message identical to the one before it.
++    expect(texts[1]).not.toBe(texts[0]);
++    expect(texts[2]).not.toBe(texts[1]);
++    expect(await position(page)).toBe(at + 1);
++    data.answer = null;
++    await pressRetry(page);
++    await loaded(page, data, "?min=300000");
++    // The count takes the error's place, so the results are announced as well.
++    expect((await said(page)).at(-1)?.trim()).toBe((await count(page).textContent())?.trim());
++    await expect(count(page)).not.toContainText(ERROR);
++  });
++
++  test("applying the same filter again asks again", async ({ page }, info) => {
++    const data = await open(page, CATEGORY);
++    data.answer = lost;
++    await applyMin(page, info, 300_000);
++    await failed(page, data, "?min=300000");
++    const at = await position(page);
++    await applyMin(page, info, 300_000);
++    await expect.poll(() => data.asked.length).toBe(2);
++    await expect.poll(async () => (await said(page)).length).toBe(2);
++    await failed(page, data, "?min=300000");
++    data.answer = null;
++    await applyMin(page, info, 300_000);
++    await loaded(page, data, "?min=300000");
++    expect(data.asked).toHaveLength(3);
++    expect(await position(page)).toBe(at);
++    // Without a failure the same filter still asks for nothing.
++    await applyMin(page, info, 300_000);
++    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
++    expect(data.asked).toHaveLength(3);
++  });
++
++  test("while it loads the box dims, and a slow failure says loading first", async ({ page }, info) => {
++    const data = await open(page, CATEGORY);
++    data.answer = lost;
++    await applyMin(page, info, 300_000);
++    await failed(page, data, "?min=300000");
++    await expect(error(page)).not.toHaveClass(/(^|\s)opacity-60(\s|$)/);
++    let held: Route | undefined;
++    data.answer = (route) => {
++      held = route;
++      return Promise.resolve();
++    };
++    await pressRetry(page);
++    await expect(error(page)).toHaveClass(/(^|\s)opacity-60(\s|$)/);
++    await expect(page.getByTestId("plp-loading")).toHaveText(LOADING);
++    expect(await said(page)).toHaveLength(1);
++    await held!.abort();
++    await expect(page.getByTestId("plp-loading")).toHaveText("");
++    await expect.poll(async () => (await said(page)).length).toBe(2);
++    await expect(error(page)).not.toHaveClass(/(^|\s)opacity-60(\s|$)/);
++  });
++
++  test("another choice while trying again: the last one counts", async ({ page }, info) => {
++    const data = await open(page, CATEGORY);
++    data.answer = lost;
++    await applyMin(page, info, 300_000);
++    await failed(page, data, "?min=300000");
++    const held: Route[] = [];
++    data.answer = (route) => {
++      held.push(route);
++      return Promise.resolve();
++    };
++    await pressRetry(page);
++    await expect.poll(() => held.length).toBe(1);
++    await menu(page).selectOption("price_asc");
++    await expect.poll(() => held.length).toBe(2);
++    // The first may be cancelled already; its late failure must not count.
++    await held[0]!.abort().catch(() => undefined);
++    await held[1]!.continue();
++    await loaded(page, data, "?sort=price_asc&min=300000");
++    await expect(count(page)).not.toContainText(ERROR);
++  });
++});
++
++test.describe("B5-5: what must not change", () => {
++  test("a category that does not exist is still not found", async ({ page }) => {
++    const answer = await page.goto("/ar/c/no-such-category");
++    expect(answer?.status()).toBe(404);
++    await expect(page.getByRole("heading", { level: 1 })).toHaveText("الصفحة غير موجودة");
++    await expect(error(page)).toHaveCount(0);
++  });
++
++  test("a listing that is no longer there is not found, not an error to try again", async ({ page }, info) => {
++    const data = await open(page, CATEGORY);
++    data.answer = (route) =>
++      route.fulfill({
++        status: 404,
++        headers: { "Content-Type": "text/x-script; charset=utf-8", "X-Remix-Response": "yes" },
++        body: '[{"_1":2},"routes/category",{"_3":4},"error",["ErrorResponse",-5,5,6],404,"Not Found"]\n',
++      });
++    await applyMin(page, info, 300_000);
++    await expect(page.getByRole("heading", { level: 1 })).toHaveText("الصفحة غير موجودة");
++    await expect(error(page)).toHaveCount(0);
++  });
++
++  test("search: another query on the same page works, and its failure keeps the site", async ({ page }) => {
++    const data = await open(page, "/ar/search?q=هاتف");
++    const robots = page.locator('meta[name="robots"]');
++    const before = await robots.count();
++    const search = async (q: string) => {
++      const box = page.getByRole("searchbox").first();
++      await box.fill(q);
++      await box.press("Enter");
++    };
++    await search("ساعة");
++    await expect(page.getByTestId("search-heading")).toContainText("ساعة");
++    await expect(page.getByTestId("search-grid")).toBeVisible();
++    expect(await robots.count()).toBe(before);
++    data.answer = lost;
++    await search("هاتف");
++    await expect(page.locator("main")).toContainText(ERROR);
++    await expect(heading(page)).toBeVisible();
++  });
++
++  test("product: a variant is chosen without a request, also without a connection", async ({ page }) => {
++    const data = await open(page, "/ar/p/p18-triple-camera-smartphone-256-gb");
++    const title = await page.title();
++    data.answer = lost;
++    await page.locator("main label:has(input[type=radio]:not(:checked))").first().click();
++    await expect(page).toHaveURL(/[?&]v=/);
++    await expect(heading(page)).toBeVisible();
++    await expect(page).toHaveTitle(title);
++    expect(data.asked).toEqual([]);
++  });
++});
+--- a/format-baseline.json
++++ b/format-baseline.json
+@@ -113,14 +113,6 @@
+       "sha256": "f19a88d14b5800ce6969b272c66cfcaf7abba2b419e847c69943d5b5dc77c6be"
+     },
+     {
+-      "path": "apps/web/app/routes/category.tsx",
+-      "sha256": "4c87c1814ebc40683f69ff960c786351cf8497cae544a59eaa2d3da80b15ddcf"
+-    },
+-    {
+-      "path": "apps/web/app/routes/collection.tsx",
+-      "sha256": "96c23d47c2dfb161bfbaa67fd4e78bae79c0c5049544a1499ce548062cf141c1"
+-    },
+-    {
+       "path": "apps/web/app/routes/locale-layout.tsx",
+       "sha256": "68f58675b20d4a969a9508c9b8ddd7ec59dd5551f090c52d55535106d323282a"
+     },
