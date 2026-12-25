@@ -1,0 +1,833 @@
+--- /dev/null
++++ b/apps/web/app/components/ErrorView.tsx
+@@ -0,0 +1,54 @@
++import { useEffect, useRef, useState } from "react";
++import { useLocation, useNavigate, useNavigation } from "react-router";
++import { useT } from "../hooks";
++
++export function ErrorView({
++  error,
++  children,
++}: {
++  error: unknown;
++  children?: React.ReactNode;
++}) {
++  const t = useT();
++  const navigate = useNavigate();
++  const { pathname, search, hash } = useLocation();
++  const busy = useNavigation().state !== "idle";
++  const [n, setN] = useState(0);
++  const [seen, setSeen] = useState<unknown>(null);
++  if (seen !== error) {
++    setSeen(error);
++  }
++  const box = useRef<HTMLHeadingElement>(null);
++  useEffect(() => {
++    setN((v) => v + 1);
++    if (document.activeElement === document.body)
++      box.current?.focus({ preventScroll: true });
++  }, [error]);
++  return (
++    <div
++      className="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center"
++      data-testid="error-view"
++    >
++      <h1 ref={box} tabIndex={-1} className="text-xl font-bold">
++        {t.errorTitle}
++      </h1>
++      <p role="status" className="sr-only">
++        {n > 1 ? t.errorTitle + (n % 2 ? "\u00a0" : "") : ""}
++      </p>
++      <button
++        type="button"
++        data-testid="error-retry"
++        onClick={() =>
++          void navigate(`${pathname}${search}${hash}`, {
++            replace: true,
++            preventScrollReset: true,
++          })
++        }
++        className={`mt-6 inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-white ${busy ? "opacity-60" : ""}`}
++      >
++        {t.retry}
++      </button>
++      {children}
++    </div>
++  );
++}
+--- /dev/null
++++ b/apps/web/app/components/FullPageError.tsx
+@@ -0,0 +1,23 @@
++import { isRouteErrorResponse } from "react-router";
++import { useT } from "../hooks";
++import { ErrorView } from "./ErrorView";
++
++export function FullPageError({ error }: { error: unknown }) {
++  const t = useT();
++  const notFound = isRouteErrorResponse(error) && error.status === 404;
++  return (
++    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 text-center">
++      {notFound && <h1 className="text-2xl font-bold">{t.notFoundTitle}</h1>}
++      {notFound && (
++        <p className="mt-2 text-sm text-text-muted">{t.notFoundText}</p>
++      )}
++      {!notFound && <ErrorView error={error} />}
++      <a
++        href="/"
++        className="mt-6 inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-fg"
++      >
++        {t.backHome}
++      </a>
++    </main>
++  );
++}
+--- a/apps/web/app/components/plp/ListingRoute.tsx
++++ b/apps/web/app/components/plp/ListingRoute.tsx
+@@ -3,6 +3,7 @@
+ import type { CategoryPageData } from "../../demo/types";
+ import { useT } from "../../hooks";
+ import type { Locale } from "../../i18n";
++import { ErrorView } from "../ErrorView";
+ import { ListingView } from "./ListingView";
+ 
+ type Loaded = { locale: Locale; origin: string; page: CategoryPageData };
+@@ -12,11 +13,17 @@
+  * B5-5: a listing request that fails in the browser (connection lost, server error) is an answer too, so
+  * the page stays and can say so. "Not found" and redirects keep their own way.
+  */
+-export async function loadListing<T>(serverLoader: () => Promise<T>): Promise<T | Failed> {
++export async function loadListing<T>(
++  serverLoader: () => Promise<T>,
++): Promise<T | Failed> {
+   try {
+     return await serverLoader();
+   } catch (error) {
+-    if (error instanceof Response || (isRouteErrorResponse(error) && error.status === 404)) throw error;
++    if (
++      error instanceof Response ||
++      (isRouteErrorResponse(error) && error.status === 404)
++    )
++      throw error;
+     return { failed: true };
+   }
+ }
+@@ -25,12 +32,14 @@
+ export function ListingRoute({ data }: { data: Loaded | Failed }) {
+   const t = useT();
+   const { pathname } = useLocation();
+-  const [last, setLast] = useState<Loaded | null>("failed" in data ? null : data);
++  const [last, setLast] = useState<Loaded | null>(
++    "failed" in data ? null : data,
++  );
+   if (!("failed" in data) && data !== last) setLast(data);
+   const shown = "failed" in data ? last : data;
+   // Another listing failed and nothing of it was ever loaded: there is nothing to keep.
+   if (shown === null || pathname !== `/${shown.locale}${shown.page.path}`)
+-    return <p className="mx-auto max-w-7xl px-4 py-16 text-center lg:px-6">{t.errorTitle}</p>;
++    return <ErrorView error={data} />;
+   return (
+     <ListingView
+       page={shown.page}
+--- a/apps/web/app/root.tsx
++++ b/apps/web/app/root.tsx
+@@ -1,3 +1,5 @@
++import { FullPageError } from "./components/FullPageError";
++import { ErrorView } from "./components/ErrorView";
+ import {
+   Links,
+   Meta,
+@@ -16,7 +18,9 @@
+ import { siteIndexing } from "./indexing.server";
+ import stylesheet from "./app.css?url";
+ 
+-export const links: LinksFunction = () => [{ rel: "stylesheet", href: stylesheet }];
++export const links: LinksFunction = () => [
++  { rel: "stylesheet", href: stylesheet },
++];
+ 
+ /** The site-wide indexing state (S0-1), so the page head can carry the robots tag. */
+ export function loader() {
+@@ -31,7 +35,7 @@
+   formMethod,
+   defaultShouldRevalidate,
+ }: ShouldRevalidateFunctionArgs) {
+-  return formMethod === undefined && currentUrl.pathname === nextUrl.pathname ? false : defaultShouldRevalidate;
++  return formMethod === undefined ? false : defaultShouldRevalidate;
+ }
+ 
+ /** The locale always comes from the URL during render (I18N_RTL_GUIDE.md §3.5). */
+@@ -40,6 +44,16 @@
+   return isLocale(locale) ? locale : DEFAULT_LOCALE;
+ }
+ 
++export function meta({ error }: Route.MetaArgs) {
++  return error == null
++    ? []
++    : [
++        {
++          title: `${messages[DEFAULT_LOCALE].errorTitle} · ${messages[DEFAULT_LOCALE].siteName}`,
++        },
++      ];
++}
++
+ export function Layout({ children }: { children: React.ReactNode }) {
+   const locale = useUrlLocale();
+   // Fail-closed: without the root data the page is kept out of search results too.
+@@ -48,9 +62,14 @@
+     <html lang={locale} dir={dirOf(locale)}>
+       <head>
+         <meta charSet="utf-8" />
+-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
++        <meta
++          name="viewport"
++          content="width=device-width, initial-scale=1, viewport-fit=cover"
++        />
+         <meta name="theme-color" content="#05553c" />
+-        {indexing !== "on" && <meta name="robots" content="noindex" data-site-indexing="off" />}
++        {indexing !== "on" && (
++          <meta name="robots" content="noindex" data-site-indexing="off" />
++        )}
+         <Meta />
+         <Links />
+       </head>
+@@ -70,18 +89,5 @@
+ }
+ 
+ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+-  const t = messages[useUrlLocale()];
+-  const notFound = isRouteErrorResponse(error) && error.status === 404;
+-  return (
+-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 text-center">
+-      <h1 className="text-2xl font-bold">{notFound ? t.notFoundTitle : t.errorTitle}</h1>
+-      {notFound && <p className="mt-2 text-sm text-text-muted">{t.notFoundText}</p>}
+-      <a
+-        href="/"
+-        className="mt-6 inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-fg"
+-      >
+-        {t.backHome}
+-      </a>
+-    </main>
+-  );
++  return <FullPageError error={error} />;
+ }
+--- a/apps/web/app/routes/category.tsx
++++ b/apps/web/app/routes/category.tsx
+@@ -1,8 +1,12 @@
++import { ErrorView } from "../components/ErrorView";
+ import { data, isRouteErrorResponse } from "react-router";
+ import type { Route } from "./+types/category";
+ import { catalogHeaders } from "../cache-policy";
+ import { publicOrigin } from "../config.server";
+-import { getCategoryPage, parseCategoryQuery } from "../demo/category-page.server";
++import {
++  getCategoryPage,
++  parseCategoryQuery,
++} from "../demo/category-page.server";
+ import { useT } from "../hooks";
+ import { fill, isLocale, messages } from "../i18n";
+ import { formatCount } from "../money";
+@@ -19,7 +23,12 @@
+   const query = parseCategoryQuery(url.searchParams, params.categorySlug);
+   const page = getCategoryPage(params.locale, params.categorySlug, query);
+   if (page === null) throw data(null, { status: 404 });
+-  return { locale: params.locale, origin: publicOrigin, page, hasParams: url.search !== "" };
++  return {
++    locale: params.locale,
++    origin: publicOrigin,
++    page,
++    hasParams: url.search !== "",
++  };
+ }
+ 
+ /** In the browser only: a failed request keeps the listing on the page (B5-5). */
+@@ -62,9 +71,9 @@
+ }
+ 
+ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+-  const t = useT();
+-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundView />;
+-  return <p className="mx-auto max-w-7xl px-4 py-16 text-center lg:px-6">{t.errorTitle}</p>;
++  if (isRouteErrorResponse(error) && error.status === 404)
++    return <NotFoundView />;
++  return <ErrorView error={error} />;
+ }
+ 
+ export default function CategoryRoute({ loaderData }: Route.ComponentProps) {
+--- a/apps/web/app/routes/collection.tsx
++++ b/apps/web/app/routes/collection.tsx
+@@ -1,8 +1,12 @@
++import { ErrorView } from "../components/ErrorView";
+ import { data, isRouteErrorResponse } from "react-router";
+ import type { Route } from "./+types/collection";
+ import { catalogHeaders } from "../cache-policy";
+ import { publicOrigin } from "../config.server";
+-import { getCollectionPage, parseCategoryQuery } from "../demo/category-page.server";
++import {
++  getCollectionPage,
++  parseCategoryQuery,
++} from "../demo/category-page.server";
+ import { useT } from "../hooks";
+ import { fill, isLocale, messages } from "../i18n";
+ import { formatCount } from "../money";
+@@ -17,10 +21,19 @@
+ export function loader({ params, request }: Route.LoaderArgs) {
+   if (!isLocale(params.locale)) throw data(null, { status: 404 });
+   const url = new URL(request.url);
+-  const query = parseCategoryQuery(url.searchParams, params.collectionSlug, "collection");
++  const query = parseCategoryQuery(
++    url.searchParams,
++    params.collectionSlug,
++    "collection",
++  );
+   const page = getCollectionPage(params.locale, params.collectionSlug, query);
+   if (page === null) throw data(null, { status: 404 });
+-  return { locale: params.locale, origin: publicOrigin, page, hasParams: url.search !== "" };
++  return {
++    locale: params.locale,
++    origin: publicOrigin,
++    page,
++    hasParams: url.search !== "",
++  };
+ }
+ 
+ /** In the browser only: a failed request keeps the listing on the page (B5-5). */
+@@ -63,9 +76,9 @@
+ }
+ 
+ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+-  const t = useT();
+-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundView />;
+-  return <p className="mx-auto max-w-7xl px-4 py-16 text-center lg:px-6">{t.errorTitle}</p>;
++  if (isRouteErrorResponse(error) && error.status === 404)
++    return <NotFoundView />;
++  return <ErrorView error={error} />;
+ }
+ 
+ export default function CollectionRoute({ loaderData }: Route.ComponentProps) {
+--- a/apps/web/app/routes/help-cash-on-delivery.tsx
++++ b/apps/web/app/routes/help-cash-on-delivery.tsx
+@@ -1,3 +1,4 @@
++import { ErrorView } from "../components/ErrorView";
+ import { data, isRouteErrorResponse } from "react-router";
+ import type { Route } from "./+types/help-cash-on-delivery";
+ import { catalogHeaders } from "../cache-policy";
+@@ -42,16 +43,21 @@
+ }
+ 
+ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+-  const t = useT();
+-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundView />;
+-  return <p className="mx-auto max-w-7xl px-4 py-16 text-center lg:px-6">{t.errorTitle}</p>;
++  if (isRouteErrorResponse(error) && error.status === 404)
++    return <NotFoundView />;
++  return <ErrorView error={error} />;
+ }
+ 
+-export default function CashOnDeliveryGuide({ loaderData }: Route.ComponentProps) {
++export default function CashOnDeliveryGuide({
++  loaderData,
++}: Route.ComponentProps) {
+   const { locale } = loaderData;
+   const t = messages[locale];
+   return (
+-    <div className="mx-auto max-w-7xl px-4 pb-8 pt-2 lg:px-6 lg:pt-4" data-testid="cod-guide">
++    <div
++      className="mx-auto max-w-7xl px-4 pb-8 pt-2 lg:px-6 lg:pt-4"
++      data-testid="cod-guide"
++    >
+       <Breadcrumbs
+         items={[
+           { label: t.home, href: `/${locale}` },
+@@ -61,14 +67,22 @@
+       <article className="mt-3 max-w-3xl lg:mt-4">
+         <h1 className="text-lg font-bold lg:text-xl">{t.howCod}</h1>
+ 
+-        <section aria-labelledby="cod-pay" className="mt-5 rounded-2xl border border-border bg-surface p-4 lg:p-6">
++        <section
++          aria-labelledby="cod-pay"
++          className="mt-5 rounded-2xl border border-border bg-surface p-4 lg:p-6"
++        >
+           <h2 id="cod-pay" className="text-base font-bold">
+             {t.codGuidePayTitle}
+           </h2>
+-          <p className="mt-2 text-[15px] leading-relaxed">{t.codGuidePayText}</p>
++          <p className="mt-2 text-[15px] leading-relaxed">
++            {t.codGuidePayText}
++          </p>
+         </section>
+ 
+-        <section aria-labelledby="cod-amount" className="mt-4 rounded-2xl border border-border bg-surface p-4 lg:p-6">
++        <section
++          aria-labelledby="cod-amount"
++          className="mt-4 rounded-2xl border border-border bg-surface p-4 lg:p-6"
++        >
+           <h2 id="cod-amount" className="text-base font-bold">
+             {t.codGuideAmountTitle}
+           </h2>
+@@ -87,7 +101,9 @@
+           <h2 id="cod-note" className="text-base font-bold">
+             {t.codGuideNoteTitle}
+           </h2>
+-          <p className="mt-2 text-[15px] leading-relaxed">{t.codGuideDemoNote}</p>
++          <p className="mt-2 text-[15px] leading-relaxed">
++            {t.codGuideDemoNote}
++          </p>
+         </section>
+       </article>
+     </div>
+--- a/apps/web/app/routes/locale-layout.tsx
++++ b/apps/web/app/routes/locale-layout.tsx
+@@ -1,8 +1,10 @@
+ import { useCallback, useEffect, useState } from "react";
+-import { Outlet, data, redirect, useLocation, useMatches, type ShouldRevalidateFunctionArgs } from "react-router";
++import { isRouteErrorResponse, Outlet, data, redirect, useLocation, useMatches, type ShouldRevalidateFunctionArgs } from "react-router";
+ import type { Route } from "./+types/locale-layout";
+ import { getNavData } from "../demo/home-feed.server";
+-import { DEFAULT_LOCALE, isActiveLocale, isLocale, messages } from "../i18n";
++import { FullPageError } from "../components/FullPageError";
++import { ErrorView } from "../components/ErrorView";
++import { DEFAULT_LOCALE, type Locale, isActiveLocale, isLocale, messages } from "../i18n";
+ import { BottomNav } from "../components/BottomNav";
+ import { CategoryDrawer } from "../components/CategoryDrawer";
+ import { SiteFooter } from "../components/SiteFooter";
+@@ -46,8 +48,20 @@
+   return useMatches().some((m) => (!needsData || m.data != null) && (m.handle as Record<string, boolean> | undefined)?.[flag] === true);
+ }
+ 
++type LayoutData = { locale: Locale; nav: ReturnType<typeof getNavData> };
++let lastShown: LayoutData | null = null;
++
+ export default function LocaleLayout({ loaderData }: Route.ComponentProps) {
+-  const { locale, nav } = loaderData;
++  useEffect(() => { lastShown = loaderData; }, [loaderData]);
++  return <Shell {...loaderData}><Outlet /></Shell>;
++}
++
++export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
++  if (lastShown === null || (isRouteErrorResponse(error) && error.status === 404)) return <FullPageError error={error} />;
++  return <Shell {...lastShown}><ErrorView error={error} /></Shell>;
++}
++
++function Shell({ locale, nav, children }: LayoutData & { children: React.ReactNode }) {
+   const t = messages[locale];
+   const [menuOpen, setMenuOpen] = useState(false);
+   const openMenu = useCallback(() => setMenuOpen(true), []);
+@@ -70,7 +84,7 @@
+       <TopStrip />
+       <SiteHeader nav={nav} onOpenMenu={openMenu} compact={compactHeader} minimal={minimalHeader} noChips={noChips} />
+       <main id="main" className="flex-1">
+-        <Outlet />
++        {children}
+       </main>
+       <SiteFooter />
+       {!ownBottomBar && <BottomNav onOpenMenu={openMenu} />}
+--- a/apps/web/app/routes/product.tsx
++++ b/apps/web/app/routes/product.tsx
+@@ -1,3 +1,4 @@
++import { ErrorView } from "../components/ErrorView";
+ import { Share2, ShoppingCart } from "lucide-react";
+ import { useCallback, useEffect, useState } from "react";
+ import {
+@@ -49,7 +50,10 @@
+   if (result === null) throw data(null, { status: 404 });
+   if (result.kind === "redirect") {
+     // Outdated slug, same product id: permanent redirect to the current slug (§5.2).
+-    throw redirect(`/${params.locale}/p/${result.slug}${new URL(request.url).search}`, 301);
++    throw redirect(
++      `/${params.locale}/p/${result.slug}${new URL(request.url).search}`,
++      301,
++    );
+   }
+   return { locale: params.locale, origin: publicOrigin, page: result.page };
+ }
+@@ -70,7 +74,8 @@
+   formMethod,
+   defaultShouldRevalidate,
+ }: ShouldRevalidateFunctionArgs) {
+-  if (formMethod === undefined && currentUrl.pathname === nextUrl.pathname) return false;
++  if (formMethod === undefined && currentUrl.pathname === nextUrl.pathname)
++    return false;
+   return defaultShouldRevalidate;
+ }
+ 
+@@ -92,13 +97,17 @@
+ }
+ 
+ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+-  const t = useT();
+-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundView />;
+-  return <p className="mx-auto max-w-7xl px-4 py-16 text-center lg:px-6">{t.errorTitle}</p>;
++  if (isRouteErrorResponse(error) && error.status === 404)
++    return <NotFoundView />;
++  return <ErrorView error={error} />;
+ }
+ 
+ /** "You save {amount}" with the amount rendered by <Price> (central currency format). */
+-function saving(template: string, amountMinor: string, currencyVersion: string) {
++function saving(
++  template: string,
++  amountMinor: string,
++  currencyVersion: string,
++) {
+   const [before = "", after = ""] = template.split("{amount}");
+   return (
+     <>
+@@ -110,7 +119,9 @@
+ }
+ 
+ function variantFor(page: ProductPageData, id: string | null): ProductVariant {
+-  const v = page.variants.find((x) => x.id === id) ?? page.variants.find((x) => x.id === page.defaultVariantId);
++  const v =
++    page.variants.find((x) => x.id === id) ??
++    page.variants.find((x) => x.id === page.defaultVariantId);
+   if (v === undefined) throw new Error("product without a default variant");
+   return v;
+ }
+@@ -132,7 +143,15 @@
+   );
+ }
+ 
+-function ProductView({ locale, origin, page }: { locale: Locale; origin: string; page: ProductPageData }) {
++function ProductView({
++  locale,
++  origin,
++  page,
++}: {
++  locale: Locale;
++  origin: string;
++  page: ProductPageData;
++}) {
+   const t = messages[locale];
+   const [params, setParams] = useSearchParams();
+   const selected = variantFor(page, params.get("v"));
+@@ -143,7 +162,8 @@
+   const out = selected.stock === "out_of_stock";
+   // Reference prices, discounts and savings are off for now (price-policy.ts): `off` stays 0.
+   const shownWas = shownCompareAt(selected.priceMinor, selected.compareAtMinor);
+-  const off = shownWas === null ? 0 : discountPercent(selected.priceMinor, shownWas);
++  const off =
++    shownWas === null ? 0 : discountPercent(selected.priceMinor, shownWas);
+   const arrows = { prev: t.previous, next: t.next };
+   const pageUrl = `${origin}/${locale}/p/${page.slug}`;
+ 
+@@ -170,7 +190,11 @@
+       },
+       page.maxQuantity,
+     );
+-    setToast({ id: Date.now(), text: t.addedToCart, link: { to: `/${locale}/cart`, label: t.goToCart } });
++    setToast({
++      id: Date.now(),
++      text: t.addedToCart,
++      link: { to: `/${locale}/cart`, label: t.goToCart },
++    });
+   };
+ 
+   const share = async () => {
+@@ -205,7 +229,12 @@
+       "@context": "https://schema.org",
+       "@type": "BreadcrumbList",
+       itemListElement: [
+-        { "@type": "ListItem", position: 1, name: t.home, item: `${origin}/${locale}` },
++        {
++          "@type": "ListItem",
++          position: 1,
++          name: t.home,
++          item: `${origin}/${locale}`,
++        },
+         {
+           "@type": "ListItem",
+           position: 2,
+@@ -234,12 +263,18 @@
+ 
+   return (
+     <div className="pb-4">
+-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(ld) }} />
++      <script
++        type="application/ld+json"
++        dangerouslySetInnerHTML={{ __html: jsonLdScript(ld) }}
++      />
+       <div className="mx-auto max-w-7xl px-4 pt-2 lg:px-6 lg:pt-4">
+         <Breadcrumbs
+           items={[
+             { label: t.home, href: `/${locale}` },
+-            { label: page.category.name, href: `/${locale}/c/${page.category.slug}` },
++            {
++              label: page.category.name,
++              href: `/${locale}/c/${page.category.slug}`,
++            },
+             { label: page.name, href: null },
+           ]}
+         />
+@@ -256,7 +291,11 @@
+               <>
+                 <GalleryRibbons discount={off} badges={page.badges} />
+                 <div className="absolute end-3 top-3 z-10 flex flex-col gap-2">
+-                  <FavoriteButton productId={page.id} size="lg" className="relative" />
++                  <FavoriteButton
++                    productId={page.id}
++                    size="lg"
++                    className="relative"
++                  />
+                   <button
+                     type="button"
+                     onClick={() => {
+@@ -285,14 +324,25 @@
+                   {page.store.name}
+                 </Link>
+               ) : (
+-                <span className="inline-flex min-h-8 items-center font-bold text-primary">{page.store.name}</span>
++                <span className="inline-flex min-h-8 items-center font-bold text-primary">
++                  {page.store.name}
++                </span>
+               )}
+             </p>
+-            <h1 className="text-xl font-bold leading-snug lg:text-2xl">{page.name}</h1>
++            <h1 className="text-xl font-bold leading-snug lg:text-2xl">
++              {page.name}
++            </h1>
+             {/* Ratings appear only with real, verifiable reviews (S-3; Phase 6, P6-02). */}
+             {page.rating !== null && (
+-              <a href="#ratings" className="inline-flex min-h-8 items-center gap-2 hover:underline">
+-                <Rating value={page.rating.value} count={page.rating.count} size="md" />
++              <a
++                href="#ratings"
++                className="inline-flex min-h-8 items-center gap-2 hover:underline"
++              >
++                <Rating
++                  value={page.rating.value}
++                  count={page.rating.count}
++                  size="md"
++                />
+               </a>
+             )}
+           </div>
+@@ -326,7 +376,9 @@
+                 <span className="inline-flex items-center gap-1 rounded-full border border-deal/30 bg-surface px-2.5 py-1 text-xs font-bold text-deal">
+                   {saving(
+                     t.youSave,
+-                    (BigInt(compareAt) - BigInt(selected.priceMinor)).toString(),
++                    (
++                      BigInt(compareAt) - BigInt(selected.priceMinor)
++                    ).toString(),
+                     page.currencyVersion,
+                   )}
+                 </span>
+@@ -351,13 +403,17 @@
+               <QuantityStepper
+                 value={qty}
+                 max={page.maxQuantity}
+-                onChange={(n) => setQty(Math.min(page.maxQuantity, Math.max(1, n)))}
++                onChange={(n) =>
++                  setQty(Math.min(page.maxQuantity, Math.max(1, n)))
++                }
+                 disabled={out}
+               />
+               {addButton("hidden h-12 flex-1 lg:inline-flex")}
+             </div>
+             <p className="text-xs text-text-muted">
+-              {fill(t.maxQuantityNote, { max: formatCount(page.maxQuantity, locale) })}
++              {fill(t.maxQuantityNote, {
++                max: formatCount(page.maxQuantity, locale),
++              })}
+             </p>
+             <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs leading-relaxed text-accent-fg">
+               {FAVORITES_BUILT ? t.demoBackendNote : t.demoBackendNoteCartOnly}
+@@ -365,13 +421,22 @@
+           </div>
+ 
+           <ServiceInfo returnable={page.returnable} />
+-          <SellerCard store={page.store} productCount={page.storeProductCount} />
++          <SellerCard
++            store={page.store}
++            productCount={page.storeProductCount}
++          />
+         </div>
+       </div>
+ 
+       <div className="mx-auto mt-8 grid max-w-7xl gap-4 px-4 lg:mt-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:px-6">
+-        <ProductDetails description={page.description} highlights={page.highlights} specs={page.specs} />
+-        {page.rating !== null && <RatingSummary value={page.rating.value} count={page.rating.count} />}
++        <ProductDetails
++          description={page.description}
++          highlights={page.highlights}
++          specs={page.specs}
++        />
++        {page.rating !== null && (
++          <RatingSummary value={page.rating.value} count={page.rating.count} />
++        )}
+       </div>
+ 
+       <div className="mt-8 space-y-8 lg:mt-10 lg:space-y-10">
+@@ -386,7 +451,11 @@
+           <ProductShelf
+             id="more-from-store"
+             title={fill(t.moreFromStore, { store: page.store.name })}
+-            href={isBuiltHref(`/${locale}/s/${page.store.slug}`) ? `/${locale}/s/${page.store.slug}` : undefined}
++            href={
++              isBuiltHref(`/${locale}/s/${page.store.slug}`)
++                ? `/${locale}/s/${page.store.slug}`
++                : undefined
++            }
+             products={page.moreFromStore}
+             label={arrows}
+           />
+@@ -411,7 +480,11 @@
+               className={`block text-lg font-bold ${compareAt !== null ? "text-deal" : "text-primary-strong"}`}
+             />
+           </div>
+-          <FavoriteButton productId={page.id} size="lg" className="relative hidden shrink-0 min-[360px]:grid" />
++          <FavoriteButton
++            productId={page.id}
++            size="lg"
++            className="relative hidden shrink-0 min-[360px]:grid"
++          />
+           {addButton("inline-flex h-12 flex-1")}
+         </div>
+       </div>
+--- a/apps/web/app/routes/search.tsx
++++ b/apps/web/app/routes/search.tsx
+@@ -1,3 +1,4 @@
++import { ErrorView } from "../components/ErrorView";
+ import { data, isRouteErrorResponse, useNavigation } from "react-router";
+ import type { Route } from "./+types/search";
+ import { catalogHeaders } from "../cache-policy";
+@@ -20,7 +21,12 @@
+ export function loader({ params, request }: Route.LoaderArgs) {
+   if (!isLocale(params.locale)) throw data(null, { status: 404 });
+   const q = cleanQuery(new URL(request.url).searchParams.get("q"));
+-  return { locale: params.locale, q, state: queryState(q), products: searchProducts(params.locale, q) };
++  return {
++    locale: params.locale,
++    q,
++    state: queryState(q),
++    products: searchProducts(params.locale, q),
++  };
+ }
+ 
+ // Same temporary no-cache rule as the catalog pages (cache-policy.ts): results show products whose
+@@ -36,28 +42,42 @@
+ export const handle = { noChips: true };
+ 
+ export function meta({ loaderData, params }: Route.MetaArgs) {
+-  const t = messages[loaderData?.locale ?? (isLocale(params.locale) ? params.locale : "ar")];
+-  if (loaderData === undefined) return [{ title: `${t.notFoundTitle} · ${t.siteName}` }, NOINDEX_FOLLOW];
+-  const heading = loaderData.state === "ready" ? fill(t.searchResultsFor, { q: loaderData.q }) : t.searchTitle;
++  const t =
++    messages[
++      loaderData?.locale ?? (isLocale(params.locale) ? params.locale : "ar")
++    ];
++  if (loaderData === undefined)
++    return [{ title: `${t.notFoundTitle} · ${t.siteName}` }, NOINDEX_FOLLOW];
++  const heading =
++    loaderData.state === "ready"
++      ? fill(t.searchResultsFor, { q: loaderData.q })
++      : t.searchTitle;
+   return [{ title: `${heading} · ${t.siteName}` }, NOINDEX_FOLLOW];
+ }
+ 
+ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+-  const t = useT();
+-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundView />;
+-  return <p className="mx-auto max-w-7xl px-4 py-16 text-center lg:px-6">{t.errorTitle}</p>;
++  if (isRouteErrorResponse(error) && error.status === 404)
++    return <NotFoundView />;
++  return <ErrorView error={error} />;
+ }
+ 
+ export default function SearchRoute({ loaderData }: Route.ComponentProps) {
+   const { locale, q, state, products } = loaderData;
+   const t = messages[locale];
+   const navigation = useNavigation();
+-  const busy = navigation.state === "loading" && navigation.location.pathname === `/${locale}/search`;
++  const busy =
++    navigation.state === "loading" &&
++    navigation.location.pathname === `/${locale}/search`;
+   // No "results for" heading while nothing is searched (empty or one-character query).
+-  const heading = state === "ready" ? fill(t.searchResultsFor, { q }) : t.searchTitle;
++  const heading =
++    state === "ready" ? fill(t.searchResultsFor, { q }) : t.searchTitle;
+ 
+   return (
+-    <div className="mx-auto max-w-7xl px-4 pb-8 pt-2 lg:px-6 lg:pt-4" data-testid="search-page" data-state={state}>
++    <div
++      className="mx-auto max-w-7xl px-4 pb-8 pt-2 lg:px-6 lg:pt-4"
++      data-testid="search-page"
++      data-state={state}
++    >
+       <Breadcrumbs
+         items={[
+           { label: t.home, href: `/${locale}` },
+@@ -65,11 +85,18 @@
+         ]}
+       />
+ 
+-      <h1 className="mt-3 break-words text-lg font-bold lg:mt-4 lg:text-xl" data-testid="search-heading">
++      <h1
++        className="mt-3 break-words text-lg font-bold lg:mt-4 lg:text-xl"
++        data-testid="search-heading"
++      >
+         {heading}
+       </h1>
+ 
+-      <section aria-label={t.searchResultsLabel} aria-busy={busy} className="mt-3">
++      <section
++        aria-label={t.searchResultsLabel}
++        aria-busy={busy}
++        className="mt-3"
++      >
+         {state === "empty" && (
+           <p className="text-sm text-text-muted" data-testid="search-empty">
+             {t.searchEmptyPrompt}
+@@ -85,16 +112,29 @@
+             className="rounded-2xl border border-dashed border-border bg-surface px-4 py-12 text-center"
+             data-testid="search-no-results"
+           >
+-            <p className="break-words text-base font-bold">{fill(t.searchNoResultsTitle, { q })}</p>
+-            <p className="mt-1 text-sm text-text-muted">{t.searchNoResultsText}</p>
++            <p className="break-words text-base font-bold">
++              {fill(t.searchNoResultsTitle, { q })}
++            </p>
++            <p className="mt-1 text-sm text-text-muted">
++              {t.searchNoResultsText}
++            </p>
+           </div>
+         )}
+         {state === "ready" && products.length > 0 && (
+           <>
+-            <p className="mb-3 text-sm text-text-muted" data-testid="search-count" aria-live="polite">
+-              {fill(t.itemsCount, { count: formatCount(products.length, locale) })}
++            <p
++              className="mb-3 text-sm text-text-muted"
++              data-testid="search-count"
++              aria-live="polite"
++            >
++              {fill(t.itemsCount, {
++                count: formatCount(products.length, locale),
++              })}
+             </p>
+-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4 xl:grid-cols-4" data-testid="search-grid">
++            <ul
++              className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4 xl:grid-cols-4"
++              data-testid="search-grid"
++            >
+               {products.map((p) => (
+                 <li key={p.id} data-product>
+                   <ProductCard product={p} />
+--- a/apps/web/app/routes/store.tsx
++++ b/apps/web/app/routes/store.tsx
+@@ -1,3 +1,4 @@
++import { ErrorView } from "../components/ErrorView";
+ import { data, isRouteErrorResponse } from "react-router";
+ import type { Route } from "./+types/store";
+ import { catalogHeaders } from "../cache-policy";
+@@ -55,9 +56,8 @@
+ }
+ 
+ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+-  const t = useT();
+   if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundView />;
+-  return <p className="mx-auto max-w-7xl px-4 py-16 text-center lg:px-6">{t.errorTitle}</p>;
++  return <ErrorView error={error} />;
+ }
+ 
+ export default function StoreRoute({ loaderData }: Route.ComponentProps) {
