@@ -1,0 +1,404 @@
+--- a/apps/web/app/components/plp/ListingView.tsx
++++ b/apps/web/app/components/plp/ListingView.tsx
+@@ -16,6 +16,9 @@
+ /** Tailwind's `lg`: from here on the sidebar is shown and the phone sheet (lg:hidden) is not. */
+ const DESKTOP = "(min-width: 64rem)";
+ 
++/** Loading is announced only when it takes longer than this (owner, 2026-12-25). */
++const LOADING_NOTICE_MS = 1_000;
++
+ /** An address's filters, read as parseCategoryQuery reads them on the server. */
+ function queryFromSearch(search: string, stores: CategoryPageData["facets"]["stores"]): CategoryQuery {
+   const p = new URLSearchParams(search);
+@@ -165,6 +168,30 @@
+   const count = page.filtered
+     ? fill(t.resultsCount, { count: formatCount(page.products.length, locale), total: formatCount(page.total, locale) })
+     : fill(t.itemsCount, { count: formatCount(page.total, locale) });
++
++  // B5: a live region speaks only when its content changes, so results with the same count as before
++  // would arrive in silence. `repeats` then gives the count a new node; every second one ends in a
++  // no-break space, because Orca drops a live message identical to the one before it (measured with
++  // Orca 46). The count itself is renewed, not copied to a second region, which a reader moving through
++  // the page would meet as well. It goes by the arrival of new page data, so results that never came
++  // (the visitor left while they loaded) say nothing. Moving to another listing is left as it was.
++  const [shown, setShown] = useState({ page, count, repeats: 0 });
++  if (shown.page !== page) {
++    const same = shown.count === count && shown.page.path === page.path;
++    setShown({ page, count, repeats: shown.repeats + (same ? 1 : 0) });
++  }
++  const { repeats } = shown;
++
++  // B5: loading is announced too, once it has taken a while.
++  const [slow, setSlow] = useState(false);
++  useEffect(() => {
++    if (!busy) return;
++    const timer = setTimeout(() => setSlow(true), LOADING_NOTICE_MS);
++    return () => {
++      clearTimeout(timer);
++      setSlow(false);
++    };
++  }, [busy]);
+   const ld = {
+     "@context": "https://schema.org",
+     "@type": "BreadcrumbList",
+@@ -188,8 +215,13 @@
+           the result count stay for screen readers and search engines; the count is announced on change. */}
+       <h1 className="sr-only">{page.category.name}</h1>
+       <p className="sr-only" data-testid="plp-count" aria-live="polite">
+-        {count}
++        <span key={repeats}>{`${count}${repeats % 2 === 1 ? "\u00a0" : ""}`}</span>
+       </p>
++      {/* Both live regions stay outside the part marked aria-busy, whose changes may be held back. No
++          role="status": Orca reads an empty one out as "statusbar" when moving through the page. */}
++      <div className="sr-only" data-testid="plp-loading" aria-live="polite">
++        {busy && slow && <p>{t.loading}</p>}
++      </div>
+ 
+       <div className="mt-3 lg:mt-4 lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[17rem_minmax(0,1fr)]">
+         <aside
+@@ -204,7 +236,7 @@
+           <FilterPanel data={page} instant idPrefix="side" />
+         </aside>
+ 
+-        <section aria-label={fill(t.categoryProductsLabel, { name: page.category.name })}>
++        <section aria-label={fill(t.categoryProductsLabel, { name: page.category.name })} aria-busy={busy}>
+           <div className="mb-3 flex items-center gap-2">
+             <button
+               ref={filtersButtonRef}
+@@ -229,7 +261,7 @@
+ 
+           {page.products.length === 0 ? (
+             <div
+-              className="rounded-2xl border border-dashed border-border bg-surface px-4 py-12 text-center"
++              className={`rounded-2xl border border-dashed border-border bg-surface px-4 py-12 text-center ${busy ? "opacity-60 transition-opacity" : ""}`}
+               data-testid="plp-empty"
+               onClickCapture={onChipClick}
+             >
+--- /dev/null
++++ b/apps/web/e2e/filter-results-a11y.spec.ts
+@@ -0,0 +1,325 @@
++// B5: what the listing says while results load and once they are there, on phone and desktop. These
++// tests check the DOM signals an assistive technology listens to; they are not a screen reader test.
++import { expect, test, type Page, type Route, type TestInfo } from "@playwright/test";
++
++const CATEGORY = "/ar/c/electronics";
++const LOADING = "جارٍ التحميل…";
++/** Above every demo price: nothing matches. */
++const NOTHING = 999_999_999;
++
++const isPhone = (info: TestInfo) => info.project.name === "mobile";
++const count = (page: Page) => page.getByTestId("plp-count");
++const loading = (page: Page) => page.getByTestId("plp-loading");
++const grid = (page: Page) => page.getByTestId("plp-grid");
++const empty = (page: Page) => page.getByTestId("plp-empty");
++const results = (page: Page) => page.getByTestId("category-page").locator("section[aria-label]");
++const DIMMED = /(^|\s)opacity-60(\s|$)/;
++
++type Said = { region: "count" | "loading"; text: string };
++type Watched = Window & { said: Said[] };
++
++/**
++ * Opens the listing on a clock the test moves itself, so "one second" is exact and nothing waits.
++ * From the first parsed page on, every text put into one of the two live regions is recorded.
++ */
++async function open(page: Page, url: string) {
++  await page.addInitScript(() => {
++    const said: Said[] = [];
++    (window as unknown as Watched).said = said;
++    document.addEventListener("DOMContentLoaded", () => {
++      new MutationObserver((records) => {
++        for (const r of records) {
++          const at = r.target instanceof Element ? r.target : r.target.parentElement;
++          const id = at?.closest('[data-testid="plp-count"], [data-testid="plp-loading"]')?.getAttribute("data-testid");
++          if (!id) continue;
++          const texts =
++            r.type === "characterData" ? [r.target.textContent] : [...r.addedNodes].map((n) => n.textContent);
++          for (const text of texts) said.push({ region: id === "plp-count" ? "count" : "loading", text: text ?? "" });
++        }
++      }).observe(document, { childList: true, characterData: true, subtree: true });
++    });
++  });
++  await page.clock.install({ time: 0 });
++  await page.goto(url, { waitUntil: "networkidle" });
++  await page.clock.pauseAt(60_000);
++}
++
++/** The exact texts, and the same without the trailing space a repeat may carry. */
++const said = (page: Page) => page.evaluate(() => (window as unknown as Watched).said);
++const heard = async (page: Page) => (await said(page)).map((s) => `${s.region}: ${s.text.trim()}`);
++const countText = async (page: Page) => ((await count(page).textContent()) ?? "").trim();
++
++/** Holds the page's data requests until released, so "while loading" does not depend on timing. */
++async function holdData(page: Page) {
++  const held: Route[] = [];
++  await page.route("**/*.data*", (route) => {
++    held.push(route);
++  });
++  return {
++    count: () => held.length,
++    // A request that a newer navigation has cancelled can no longer be continued.
++    release: (i: number) => held[i]!.continue().catch(() => undefined),
++  };
++}
++
++/** Applies a minimum price: in the sidebar, or on a phone in the sheet (which closes). */
++async function applyMin(page: Page, info: TestInfo, value: number) {
++  if (isPhone(info)) {
++    await page.getByTestId("open-filters").tap();
++    await page.locator("#sheet-price-min").fill(String(value));
++    await page.getByTestId("sheet-apply").tap();
++    await expect(page.getByTestId("filter-sheet")).toBeHidden();
++  } else {
++    await page.locator("#side-price-min").fill(String(value));
++    await page.getByTestId("side-apply-price").click();
++  }
++}
++
++const atMin = (value: number) => new RegExp(`[?&]min=${value}$`);
++
++/** Applies a minimum price and stops while its request is on the way. */
++async function applyAndHold(page: Page, info: TestInfo, value: number) {
++  const data = await holdData(page);
++  await applyMin(page, info, value);
++  await expect.poll(data.count).toBe(1);
++  return data;
++}
++
++/**
++ * Waits until the page shows that it is loading and React has run the effects of that render, so the
++ * page's one-second timer is set before the test moves the clock. An event, not a length of time.
++ */
++async function loadingStarted(page: Page) {
++  await expect(grid(page)).toHaveClass(DIMMED);
++  await page.evaluate(
++    () =>
++      new Promise<void>((done) => {
++        const { port1, port2 } = new MessageChannel();
++        port1.onmessage = () => done();
++        port2.postMessage(null);
++      }),
++  );
++}
++
++test.describe("B5-1: the result is announced, also when the count stays the same", () => {
++  test("another price with the same count: the count is announced once", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    const before = await countText(page);
++    await applyMin(page, info, 2);
++    await expect(page).toHaveURL(atMin(2));
++    await expect.poll(() => heard(page)).toEqual([`count: ${before}`]);
++    await page.clock.runFor(10_000);
++    expect(await heard(page)).toEqual([`count: ${before}`]);
++    expect(await countText(page)).toBe(before);
++  });
++
++  test("the same count again and again: no two announcements in a row are the same text", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    const before = await countText(page);
++    for (const value of [2, 3, 4]) {
++      await applyMin(page, info, value);
++      await expect(page).toHaveURL(atMin(value));
++      await expect.poll(async () => (await heard(page)).length).toBe(value - 1);
++    }
++    expect(await heard(page)).toEqual(Array(3).fill(`count: ${before}`));
++    const [first, second, third] = (await said(page)).map((s) => s.text);
++    expect(second).not.toBe(first);
++    expect(third).not.toBe(second);
++  });
++
++  test("a new sort order: the count is announced", async ({ page }) => {
++    await open(page, CATEGORY);
++    const before = await countText(page);
++    await page.getByTestId("plp-sort").selectOption("price_asc");
++    await expect(page).toHaveURL(/\?sort=price_asc$/);
++    await expect.poll(() => heard(page)).toEqual([`count: ${before}`]);
++  });
++
++  test("back to a query with the same count: the count is announced", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    const before = await countText(page);
++    await applyMin(page, info, 2);
++    // The first results are on the page before going back; results passed over in between say nothing.
++    await expect.poll(() => heard(page)).toEqual([`count: ${before}`]);
++    await page.goBack();
++    await expect(page).toHaveURL(atMin(1));
++    await expect.poll(() => heard(page)).toEqual([`count: ${before}`, `count: ${before}`]);
++  });
++
++  test("from one empty result to another: the count is announced", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=${NOTHING}`);
++    await expect(empty(page)).toBeVisible();
++    const before = await countText(page);
++    await applyMin(page, info, NOTHING - 1);
++    await expect(page).toHaveURL(atMin(NOTHING - 1));
++    await expect.poll(() => heard(page)).toEqual([`count: ${before}`]);
++  });
++
++  test("a count that changes is announced once, not twice", async ({ page }, info) => {
++    await open(page, CATEGORY);
++    const before = await countText(page);
++    await applyMin(page, info, NOTHING);
++    await expect(empty(page)).toBeVisible();
++    const after = await countText(page);
++    expect(after).not.toBe(before);
++    await page.clock.runFor(10_000);
++    expect(await heard(page)).toEqual([`count: ${after}`]);
++  });
++
++  test("a second filter while the first still loads: one announcement", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    const before = await countText(page);
++    const data = await applyAndHold(page, info, 2);
++    await applyMin(page, info, 3);
++    await expect.poll(data.count).toBe(2);
++    await data.release(0);
++    await data.release(1);
++    await expect(page).toHaveURL(atMin(3));
++    await expect.poll(() => heard(page)).toEqual([`count: ${before}`]);
++    await page.clock.runFor(10_000);
++    expect(await heard(page)).toEqual([`count: ${before}`]);
++  });
++
++  test("leaving for another category while loading does not announce the old count", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    const data = await applyAndHold(page, info, 2);
++    if (isPhone(info)) {
++      await page.getByTestId("open-filters").tap();
++      await page.locator('[data-testid="sheet-filters"] nav a:not([aria-current])').first().tap();
++      await expect(page.getByTestId("filter-sheet")).toBeHidden();
++    } else {
++      await page.locator('[data-testid="side-filters"] nav a:not([aria-current])').first().click();
++    }
++    await expect.poll(data.count).toBe(2);
++    await expect(grid(page)).not.toHaveClass(DIMMED);
++    await page.clock.runFor(10_000);
++    expect(await heard(page)).toEqual([]);
++  });
++
++  test("another category with the same count is left as it was: nothing is announced", async ({ page }, info) => {
++    await open(page, "/ar/c/women");
++    const before = await countText(page);
++    if (isPhone(info)) await page.getByTestId("open-filters").tap();
++    const link = page.locator(`[data-testid="${isPhone(info) ? "sheet" : "side"}-filters"] nav a[href="/ar/c/kids"]`);
++    await link.click();
++    await expect(page).toHaveURL(/\/ar\/c\/kids$/);
++    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("أزياء نسائية");
++    expect(await countText(page)).toBe(before);
++    await page.clock.runFor(10_000);
++    expect(await heard(page)).toEqual([]);
++  });
++
++  test("the count is on the page only once, so moving through it does not meet it twice", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    const before = await countText(page);
++    await applyMin(page, info, 2);
++    await expect.poll(async () => (await heard(page)).length).toBe(1);
++    await expect(page.getByText(before, { exact: true })).toHaveCount(1);
++  });
++});
++
++test.describe("B5-2: loading is announced when it takes longer than a second", () => {
++  test("nothing is announced when the page opens", async ({ page }) => {
++    await open(page, `${CATEGORY}?min=1`);
++    await page.clock.runFor(10_000);
++    await expect(loading(page)).toHaveAttribute("aria-live", "polite");
++    await expect(loading(page)).toHaveText("");
++    expect(await heard(page)).toEqual([]);
++  });
++
++  test("a fast answer: only the result is announced", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    const before = await countText(page);
++    const data = await applyAndHold(page, info, 2);
++    await loadingStarted(page);
++    await page.clock.runFor(900);
++    expect(await heard(page)).toEqual([]);
++    await data.release(0);
++    await expect(page).toHaveURL(atMin(2));
++    await expect.poll(() => heard(page)).toEqual([`count: ${before}`]);
++    await page.clock.runFor(10_000);
++    expect(await heard(page)).toEqual([`count: ${before}`]);
++  });
++
++  test("a slow answer: loading is announced once after a second, then the result", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    const before = await countText(page);
++    const data = await applyAndHold(page, info, 2);
++    await loadingStarted(page);
++    await page.clock.runFor(900);
++    await expect(loading(page)).toHaveText("");
++    await page.clock.runFor(200);
++    await expect(loading(page)).toHaveText(LOADING);
++    await page.clock.runFor(10_000);
++    expect(await heard(page)).toEqual([`loading: ${LOADING}`]);
++    await data.release(0);
++    await expect(page).toHaveURL(atMin(2));
++    await expect(loading(page)).toHaveText("");
++    await expect.poll(() => heard(page)).toEqual([`loading: ${LOADING}`, `count: ${before}`]);
++  });
++
++  test("each slow answer has its own second", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    const data = await applyAndHold(page, info, 2);
++    await loadingStarted(page);
++    await page.clock.runFor(1_100);
++    await expect(loading(page)).toHaveText(LOADING);
++    await data.release(0);
++    await expect(page).toHaveURL(atMin(2));
++    await expect(loading(page)).toHaveText("");
++    await applyMin(page, info, 3);
++    await expect.poll(data.count).toBe(2);
++    await loadingStarted(page);
++    await page.clock.runFor(900);
++    await expect(loading(page)).toHaveText("");
++    await page.clock.runFor(200);
++    await expect(loading(page)).toHaveText(LOADING);
++  });
++
++  test("the results are marked busy only while they load", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    await expect(results(page)).toHaveAttribute("aria-busy", "false");
++    const data = await applyAndHold(page, info, 2);
++    await expect(results(page)).toHaveAttribute("aria-busy", "true");
++    await data.release(0);
++    await expect(page).toHaveURL(atMin(2));
++    await expect(results(page)).toHaveAttribute("aria-busy", "false");
++  });
++
++  test("the live regions stay outside the busy part", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=1`);
++    await applyAndHold(page, info, 2);
++    await loadingStarted(page);
++    await page.clock.runFor(1_100);
++    await expect(loading(page)).toHaveText(LOADING);
++    await expect(page.locator('[aria-busy="true"]')).toHaveCount(1);
++    await expect(
++      page.locator('[aria-busy] [data-testid="plp-count"], [aria-busy] [data-testid="plp-loading"]'),
++    ).toHaveCount(0);
++  });
++});
++
++test.describe("B5-3: loading is visible on an empty result", () => {
++  test("the empty result dims while other results load, and not after", async ({ page }, info) => {
++    await open(page, `${CATEGORY}?min=${NOTHING}`);
++    await expect(empty(page)).toBeVisible();
++    await expect(empty(page)).not.toHaveClass(DIMMED);
++    const data = await applyAndHold(page, info, NOTHING - 1);
++    await expect(empty(page)).toHaveClass(DIMMED);
++    await expect(empty(page)).toHaveCSS("opacity", "0.6");
++    await data.release(0);
++    await expect(page).toHaveURL(atMin(NOTHING - 1));
++    await expect(empty(page)).toBeVisible();
++    await expect(empty(page)).not.toHaveClass(DIMMED);
++    await expect(empty(page)).toHaveCSS("opacity", "1");
++  });
++
++  test("the product grid still dims while results load", async ({ page }, info) => {
++    await open(page, CATEGORY);
++    const data = await applyAndHold(page, info, 1);
++    await expect(grid(page)).toHaveClass(DIMMED);
++    await data.release(0);
++    await expect(page).toHaveURL(atMin(1));
++    await expect(grid(page)).not.toHaveClass(DIMMED);
++  });
++});
